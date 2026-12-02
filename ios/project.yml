@@ -1,14 +1,15 @@
-# XcodeGen spec for the iPhone app: `xcodegen --spec ios/project.yml` regenerates ios/Yogurt.xcodeproj.
-name: Yogurt
+# XcodeGen spec for the iPhone app: `xcodegen --spec ios/project.yml` regenerates ios/FermentedYogurt.xcodeproj.
+name: FermentedYogurt
 options:
   bundleIdPrefix: so.yogurt
   deploymentTarget:
     iOS: "26.0"
+    watchOS: "11.0"
   createIntermediateGroups: true
   developmentLanguage: en
 packages:
-  YogurtKit:
-    path: YogurtKit
+  FermentedYogurtKit:
+    path: FermentedYogurtKit
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -17,28 +18,32 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "11"
 targets:
-  Yogurt:
+  Fermented Yogurt:
     type: application
     platform: iOS
     sources:
-      - path: Yogurt
+      - path: FermentedYogurt
     dependencies:
-      - package: YogurtKit
+      - package: FermentedYogurtKit
+      - target: FermentedYogurtLiveActivity
+        embed: true
+      - target: FermentedYogurtWatch
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: so.yogurt.ios
-        PRODUCT_NAME: Yogurt
+        PRODUCT_NAME: Fermented Yogurt
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
-        INFOPLIST_FILE: Yogurt/Info.plist
+        INFOPLIST_FILE: FermentedYogurt/Info.plist
         ENABLE_PREVIEWS: YES
     info:
-      path: Yogurt/Info.plist
+      path: FermentedYogurt/Info.plist
       properties:
-        CFBundleDisplayName: Yogurt
-        # the languages Localizable.xcstrings has, the same as desktop Yogurt's: iOS shows its per-app Language picker
+        CFBundleDisplayName: Fermented Yogurt
+        # the languages Localizable.xcstrings has, the same as desktop Fermented Yogurt's: iOS shows its per-app Language picker
         CFBundleLocalizations:
           - en
           - ar
@@ -79,11 +84,49 @@ targets:
         UILaunchStoryboardName: LaunchGradient
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSLocalNetworkUsageDescription: Yogurt finds your computer on this Wi-Fi to keep your meetings in sync. Nothing goes through the internet.
+        NSLocalNetworkUsageDescription: Fermented Yogurt finds your computer on this Wi-Fi to keep your meetings in sync. Nothing goes through the internet.
         NSBonjourServices:
-          - _yogurt._tcp
-        NSMicrophoneUsageDescription: Yogurt records your meetings so it can write the transcript and notes.
-        NSSpeechRecognitionUsageDescription: Yogurt turns your recordings into a transcript on this iPhone.
-        NSFaceIDUsageDescription: Yogurt can ask for Face ID before showing your meetings.
+          - _fermented._tcp
+        NSMicrophoneUsageDescription: Fermented Yogurt records your meetings so it can write the transcript and notes.
+        NSSpeechRecognitionUsageDescription: Fermented Yogurt turns your recordings into a transcript on this iPhone.
+        NSFaceIDUsageDescription: Fermented Yogurt can ask for Face ID before showing your meetings.
         UIBackgroundModes:
           - audio
+        # the island: the recording on the lock screen and in the Dynamic Island
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+
+  # The live activity of the recording. It is an extension of the app, embedded in it.
+  FermentedYogurtLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FermentedYogurtLiveActivity
+    dependencies:
+      - package: FermentedYogurtKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: so.yogurt.ios.LiveActivity
+        PRODUCT_NAME: FermentedYogurtLiveActivity
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: FermentedYogurtLiveActivity/Info.plist
+        ENABLE_PREVIEWS: YES
+
+  # The Watch app: a second microphone for a meeting. It records with the Watch microphone and hands the file to
+  # the iPhone, which sends it on to the computer.
+  FermentedYogurtWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: FermentedYogurtWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: so.yogurt.ios.watchkitapp
+        PRODUCT_NAME: FermentedYogurtWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: FermentedYogurtWatch/Info.plist
+        SKIP_INSTALL: YES
+        ENABLE_PREVIEWS: YES

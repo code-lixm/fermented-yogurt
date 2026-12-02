@@ -1,6 +1,6 @@
-# Yogurt for iPhone
+# Fermented Yogurt for iPhone
 
-Yogurt on your iPhone works on its own: it records, writes the transcript and draft notes, searches and answers questions, all on the phone. If you also use Yogurt on your computer, the two connect over your Wi-Fi and stay in sync. Nothing goes through the internet.
+Fermented Yogurt on your iPhone works on its own: it records, writes the transcript and draft notes, searches and answers questions, all on the phone. If you also use Fermented Yogurt on your computer, the two connect over your Wi-Fi and stay in sync. Nothing goes through the internet.
 
 There's no App Store version yet. You install it yourself from Xcode onto your own iPhone.
 
@@ -16,18 +16,18 @@ There's no App Store version yet. You install it yourself from Xcode onto your o
 1. **Sign in to Xcode.** Open Xcode, then Xcode → Settings → Accounts, click **+** and add your Apple Account.
 2. **Plug in your iPhone** and unlock it. Tap **Trust** if it asks.
 3. **Turn on Developer Mode** on the iPhone: Settings → Privacy & Security → Developer Mode → on. The iPhone restarts; confirm when it asks. (The option shows up after the iPhone has been plugged into Xcode once.)
-4. **Open the project:** double-click `ios/Yogurt.xcodeproj` in this repository.
-5. **Pick your team:** click **Yogurt** at the top of the file list, then the **Yogurt** target, then **Signing & Capabilities**. Under Team, choose `2JNSQVN3N8` if it's yours, otherwise your own name (Personal Team). If Xcode says the bundle identifier is taken, change `so.yogurt.ios` to something of your own, like `so.yogurt.ios.yourname`.
+4. **Open the project:** double-click `ios/Fermented Yogurt.xcodeproj` in this repository.
+5. **Pick your team:** click **Fermented Yogurt** at the top of the file list, then the **Fermented Yogurt** target, then **Signing & Capabilities**. Under Team, choose `2JNSQVN3N8` if it's yours, otherwise your own name (Personal Team). If Xcode says the bundle identifier is taken, change `so.yogurt.ios` to something of your own, like `so.yogurt.ios.yourname`.
 6. **Pick your iPhone** in the device menu at the top of the window.
 7. Click **Run** (the play button, or Cmd-R). The first build takes a few minutes.
-8. The first time, the iPhone won't open the app until you trust yourself as a developer: Settings → General → VPN & Device Management → your Apple Account → **Trust**. Then tap Yogurt.
+8. The first time, the iPhone won't open the app until you trust yourself as a developer: Settings → General → VPN & Device Management → your Apple Account → **Trust**. Then tap Fermented Yogurt.
 
-## Connect it to Yogurt on your computer (optional)
+## Connect it to Fermented Yogurt on your computer (optional)
 
-On Mac, pairing is available in Settings. For development on Windows or Linux, start Yogurt with `YOGURT_PHONE=1`.
+On Mac, pairing is available in Settings. For development on Windows or Linux, start Fermented Yogurt with `FERMENTED_YOGURT_PHONE=1`.
 
-1. Open Yogurt on your computer.
-2. In Yogurt on the computer, open **Settings → iPhone** and click **Pair a phone**. A 6-digit code shows.
+1. Open Fermented Yogurt on your computer.
+2. In Fermented Yogurt on the computer, open **Settings → iPhone** and click **Pair a phone**. A 6-digit code shows.
 3. On the iPhone, tap the status pill at the top of Home ("On this iPhone only"), or go to Settings → Connect to your computer.
 4. Tap **Allow** when the iPhone asks to find devices on your network, pick your computer, and type the code.
 
@@ -35,23 +35,23 @@ Both need to be on the same Wi-Fi. Your meetings come over, and what you record 
 
 If the iPhone stays on "Looking for computers…":
 
-- **Mac:** System Settings → Privacy & Security → Local Network: turn on Yogurt (under `pnpm dev` it's listed as Electron, or as your terminal app).
-- **Windows:** when Windows Firewall asks about Yogurt, allow it on private networks, and check that your Wi-Fi is set to Private.
+- **Mac:** System Settings → Privacy & Security → Local Network: turn on Fermented Yogurt (under `pnpm dev` it's listed as Electron, or as your terminal app).
+- **Windows:** when Windows Firewall asks about Fermented Yogurt, allow it on private networks, and check that your Wi-Fi is set to Private.
 
 ## For developers
 
-### YogurtKit tests
+### FermentedYogurtKit tests
 
-YogurtKit is the app's logic as a Swift package (storage, search, sync and its encryption, Ask, notes). Its tests run on the Mac, no iPhone needed:
+FermentedYogurtKit is the app's logic as a Swift package (storage, search, sync and its encryption, Ask, notes). Its tests run on the Mac, no iPhone needed:
 
 ```sh
-cd ios/YogurtKit && swift test
+cd ios/FermentedYogurtKit && swift test
 ```
 
 ### Building without signing
 
 ```sh
-cd ios && xcodebuild -project Yogurt.xcodeproj -scheme Yogurt -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+cd ios && xcodebuild -project Fermented Yogurt.xcodeproj -scheme Fermented Yogurt -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
 ```
 
 After adding or removing files, regenerate the project: `xcodegen --spec ios/project.yml`.
@@ -61,10 +61,10 @@ After adding or removing files, regenerate the project: `xcodegen --spec ios/pro
 A headless simulator plus the app's DEBUG launch arguments shows any screen without clicking:
 
 ```sh
-xcodebuild -project ios/Yogurt.xcodeproj -scheme Yogurt -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO -derivedDataPath /tmp/yogurt-sim build
-UDID=$(xcrun simctl create yogurt-shots com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-4)
+xcodebuild -project ios/Fermented Yogurt.xcodeproj -scheme Fermented Yogurt -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO -derivedDataPath /tmp/fermented-yogurt-sim build
+UDID=$(xcrun simctl create fermented-yogurt-shots com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-4)
 xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID -b
-xcrun simctl install $UDID /tmp/yogurt-sim/Build/Products/Debug-iphonesimulator/Yogurt.app
+xcrun simctl install $UDID /tmp/fermented-yogurt-sim/Build/Products/Debug-iphonesimulator/Fermented Yogurt.app
 xcrun simctl ui $UDID appearance dark        # or light
 xcrun simctl launch $UDID so.yogurt.ios -onboarded YES -sample YES -openAsk "What did we decide about pricing?"
 sleep 5 && xcrun simctl io $UDID screenshot ask.png
