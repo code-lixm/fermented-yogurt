@@ -1,5 +1,5 @@
 {
-  "name": "@yogurt/app",
+  "name": "@fermented-yogurt/app",
   "version": "0.3.103",
   "private": true,
   "type": "module",
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@ennuicastr/webrtcaec3.js": "0.3.0",
+    "@fermented-yogurt/core": "workspace:*",
     "bonjour-service": "1.4.4",
     "chrono-node": "2.10.3",
     "electron-updater": "6.8.10",
@@ -43,7 +44,7 @@
     "@types/yauzl": "3.4.0",
     "@types/yazl": "3.3.1",
     "@vitejs/plugin-react": "6.1.2",
-    "@yogurt/picker": "workspace:^",
+    "@fermented-yogurt/picker": "workspace:^",
     "electron": "44.9.1",
     "electron-builder": "26.17.0",
     "electron-vite": "6.0.0",
@@ -57,9 +58,9 @@
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
   },
-  "productName": "Yogurt",
-  "desktopName": "yogurt.desktop",
+  "productName": "Fermented Yogurt",
+  "desktopName": "fermented-yogurt.desktop",
   "description": "Free, private, open-source AI meeting notes for Mac, Windows and Linux.",
-  "author": "Frigade",
+  "author": "Fermented Yogurt",
   "license": "MIT"
 }

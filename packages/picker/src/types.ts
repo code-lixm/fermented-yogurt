@@ -101,7 +101,7 @@ export interface CatalogFile {
   bytes: number
 }
 
-/** The whisper-server program Yogurt builds itself */
+/** The whisper-server program Fermented Yogurt builds itself */
 export interface CatalogBinary {
   id: string
   tag: string

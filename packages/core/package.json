@@ -1,0 +1,36 @@
+{
+  "name": "@fermented-yogurt/core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared/*": "./src/shared/*.ts",
+    "./store/*": "./src/store/*.ts",
+    "./sync/*": "./src/sync/*.ts",
+    "./engine/*": "./src/engine/*.ts",
+    "./hub/*": "./src/hub/*.ts",
+    "./library/*": "./src/library/*.ts",
+    "./shell/*": "./src/shell/*.ts",
+    "./protocol/*": "./src/protocol/*.ts",
+    "./storage/*": "./src/storage/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "build": "esbuild src/hub/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/hub.js"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "vite": "8.3.4",
+    "typescript": "5.9.3",
+    "vitest": "5.0.4"
+  },
+  "dependencies": {
+    "chrono-node": "2.10.3"
+  }
+}
