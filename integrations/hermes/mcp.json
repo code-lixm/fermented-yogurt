@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "yogurt": {
+    "fermented-yogurt": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "yogurt-mcp@0.1.0"]
+      "args": ["-y", "fermented-yogurt-mcp@0.1.0"]
     }
   }
 }

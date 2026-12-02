@@ -1,27 +1,27 @@
 {
-  "name": "yogurt-mcp",
+  "name": "fermented-yogurt-mcp",
   "version": "0.1.0",
-  "description": "Starts the MCP server of Yogurt, the free local meeting notes app, so AI apps can read your meetings.",
-  "mcpName": "io.github.FrigadeHQ/yogurt",
+  "description": "Starts the MCP server of Fermented Yogurt, the free local meeting notes app, so AI apps can read your meetings.",
+  "mcpName": "io.github.fermented-yogurt/fermented-yogurt",
   "license": "MIT",
-  "author": "Frigade",
-  "homepage": "https://yogurt.so",
+  "author": "Fermented Yogurt",
+  "homepage": "https://fermented-yogurt.so",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/FrigadeHQ/yogurt.git",
+    "url": "git+https://github.com/fermented-yogurt/fermented-yogurt.git",
     "directory": "integrations/mcp"
   },
-  "bugs": "https://github.com/FrigadeHQ/yogurt/issues",
+  "bugs": "https://github.com/fermented-yogurt/fermented-yogurt/issues",
   "keywords": [
     "mcp",
     "model-context-protocol",
     "meeting-notes",
     "transcripts",
-    "yogurt"
+    "fermented-yogurt"
   ],
   "type": "module",
   "bin": {
-    "yogurt-mcp": "bin/yogurt-mcp.mjs"
+    "fermented-yogurt-mcp": "bin/fermented-yogurt-mcp.mjs"
   },
   "files": [
     "bin",

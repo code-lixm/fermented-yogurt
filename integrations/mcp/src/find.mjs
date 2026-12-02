@@ -1,15 +1,15 @@
 import { accessSync, constants, readFileSync } from "node:fs";
 import nodePath from "node:path";
 
-// Where Yogurt keeps its own files, the same places its helper looks.
+// Where Fermented Yogurt keeps its own files, the same places its helper looks.
 export function profileFolder(platform, env, home) {
   const path = platform === "win32" ? nodePath.win32 : nodePath.posix;
-  if (env.YOGURT_USER_DATA) return env.YOGURT_USER_DATA;
+  if (env.FERMENTED_YOGURT_USER_DATA) return env.FERMENTED_YOGURT_USER_DATA;
   if (platform === "darwin")
-    return path.join(home, "Library", "Application Support", "Yogurt");
+    return path.join(home, "Library", "Application Support", "Fermented Yogurt");
   if (platform === "win32")
-    return env.APPDATA ? path.join(env.APPDATA, "Yogurt") : undefined;
-  return path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "Yogurt");
+    return env.APPDATA ? path.join(env.APPDATA, "Fermented Yogurt") : undefined;
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "Fermented Yogurt");
 }
 
 // Every place the installed helper can be, most likely first.
@@ -17,27 +17,27 @@ export function helperPlaces(platform, env, home, read = readText) {
   const path = platform === "win32" ? nodePath.win32 : nodePath.posix;
   const profile = profileFolder(platform, env, home);
   if (platform === "darwin") {
-    const inside = ["Yogurt.app", "Contents", "Resources", "bin", "yogurt-mcp"];
+    const inside = ["Fermented Yogurt.app", "Contents", "Resources", "bin", "fermented-yogurt-mcp"];
     return [
       path.join("/Applications", ...inside),
       path.join(home, "Applications", ...inside),
     ];
   }
   if (platform === "win32") {
-    const inside = ["resources", "bin", "yogurt-mcp.exe"];
-    // Yogurt writes where it was installed each time it opens, which covers a folder the person chose.
+    const inside = ["resources", "bin", "fermented-yogurt-mcp.exe"];
+    // Fermented Yogurt writes where it was installed each time it opens, which covers a folder the person chose.
     const exe = profile && read(path.join(profile, "mcp-launch"))?.trim();
     return [
       exe && path.join(path.dirname(exe), ...inside),
       env.LOCALAPPDATA &&
-        path.join(env.LOCALAPPDATA, "Programs", "Yogurt", ...inside),
+        path.join(env.LOCALAPPDATA, "Programs", "Fermented Yogurt", ...inside),
     ].filter(Boolean);
   }
-  // Linux: the AppImage mounts somewhere new each time, so Yogurt keeps a copy of the helper in its profile folder.
-  return [path.join(profile, "bin", "yogurt-mcp")];
+  // Linux: the AppImage mounts somewhere new each time, so Fermented Yogurt keeps a copy of the helper in its profile folder.
+  return [path.join(profile, "bin", "fermented-yogurt-mcp")];
 }
 
-// YOGURT_MCP_HELPER, when set, is the only place looked at.
+// FERMENTED_YOGURT_MCP_HELPER, when set, is the only place looked at.
 export function findHelper({
   platform = process.platform,
   env = process.env,
@@ -45,8 +45,8 @@ export function findHelper({
   runs = canRun,
   read = readText,
 } = {}) {
-  const places = env.YOGURT_MCP_HELPER
-    ? [env.YOGURT_MCP_HELPER]
+  const places = env.FERMENTED_YOGURT_MCP_HELPER
+    ? [env.FERMENTED_YOGURT_MCP_HELPER]
     : helperPlaces(platform, env, home, read);
   return places.find(runs);
 }

@@ -1,13 +1,13 @@
 import { createInterface } from "node:readline";
 import { appendFileSync } from "node:fs";
 
-// This process only serves invented data and never imports or contacts Yogurt.
+// This process only serves invented data and never imports or contacts Fermented Yogurt.
 const scenario = process.env.STUB_SCENARIO ?? "ok";
 const log = (entry) => {
   if (process.env.STUB_LOG)
     appendFileSync(process.env.STUB_LOG, JSON.stringify(entry) + "\n");
 };
-log({ pid: process.pid, noLaunch: process.env.YOGURT_MCP_NO_LAUNCH });
+log({ pid: process.pid, noLaunch: process.env.FERMENTED_YOGURT_MCP_NO_LAUNCH });
 const meetings = [
   {
     id: "fictional-garden",
@@ -34,7 +34,7 @@ const meetings = [
 ];
 if (scenario === "closed") {
   process.stderr.write(
-    "Yogurt isn't running, and it couldn't be opened. Open Yogurt, then try again.\n",
+    "Fermented Yogurt isn't running, and it couldn't be opened. Open Fermented Yogurt, then try again.\n",
   );
   process.exit(1);
 }
@@ -54,7 +54,7 @@ input.on("line", (line) => {
     send(message.id, {
       protocolVersion: "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "fictional-yogurt", version: "1.0.0" },
+      serverInfo: { name: "fictional-fermented-yogurt", version: "1.0.0" },
     });
     return;
   }
@@ -72,7 +72,7 @@ input.on("line", (line) => {
     send(
       message.id,
       content(
-        "Yogurt has connecting AI apps turned off. The person can turn it on in Yogurt: Settings, AI apps.",
+        "Fermented Yogurt has connecting AI apps turned off. The person can turn it on in Fermented Yogurt: Settings, AI apps.",
         true,
       ),
     );
@@ -82,7 +82,7 @@ input.on("line", (line) => {
     send(
       message.id,
       content(
-        'Yogurt lets AI apps read meetings but not change them. The person can allow changes in Yogurt: Settings, AI apps, "Let AI apps make changes".',
+        'Fermented Yogurt lets AI apps read meetings but not change them. The person can allow changes in Fermented Yogurt: Settings, AI apps, "Let AI apps make changes".',
         true,
       ),
     );
@@ -182,7 +182,7 @@ input.on("line", (line) => {
         send(
           message.id,
           content(
-            "Yogurt can't read the calendar (it has no access). The person can connect it in Yogurt: Settings, Calendars.",
+            "Fermented Yogurt can't read the calendar (it has no access). The person can connect it in Fermented Yogurt: Settings, Calendars.",
           ),
         );
         return;
@@ -233,7 +233,7 @@ input.on("line", (line) => {
       send(
         message.id,
         content(
-          'Stopped recording "Community garden". Yogurt is finishing the transcript and writing the summary.',
+          'Stopped recording "Community garden". Fermented Yogurt is finishing the transcript and writing the summary.',
         ),
       );
       return;

@@ -67,11 +67,11 @@ export default function AskYogurt({
   const [error, setError] = useState<string>();
   return (
     <Form
-      navigationTitle="Ask Yogurt"
+      navigationTitle="Ask Fermented Yogurt"
       actions={
         <ActionPanel>
           <Action.SubmitForm
-            title="Ask Yogurt"
+            title="Ask Fermented Yogurt"
             icon={Icon.Message}
             onSubmit={() => {
               if (!question.trim() || question.trim().length > 4000) {
@@ -95,7 +95,7 @@ export default function AskYogurt({
         }}
         error={error}
       />
-      <Form.Description text="Yogurt answers on this Mac. Nothing is sent to Raycast AI by this command." />
+      <Form.Description text="Fermented Yogurt answers on this Mac. Nothing is sent to Raycast AI by this command." />
     </Form>
   );
 }

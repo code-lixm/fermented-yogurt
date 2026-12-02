@@ -1,20 +1,20 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "yogurt",
+  "name": "fermented-yogurt",
   "version": "0.1.0",
-  "description": "Search and read the meeting notes and transcripts in Yogurt, the free meeting notes app that runs on your own computer.",
+  "description": "Search and read the meeting notes and transcripts in Fermented Yogurt, the free meeting notes app that runs on your own computer.",
   "author": {
-    "name": "Frigade",
-    "url": "https://yogurt.so"
+    "name": "Fermented Yogurt",
+    "url": "https://fermented-yogurt.so"
   },
-  "homepage": "https://yogurt.so",
-  "repository": "https://github.com/FrigadeHQ/yogurt",
+  "homepage": "https://fermented-yogurt.so",
+  "repository": "https://github.com/fermented-yogurt/fermented-yogurt",
   "license": "MIT",
-  "keywords": ["yogurt", "meeting-notes", "transcripts", "local", "mcp"],
+  "keywords": ["fermented-yogurt", "meeting-notes", "transcripts", "local", "mcp"],
   "extensions": {
     "com.nousresearch.hermes": {
       "servers": {
-        "yogurt": { "trust": "untrusted" }
+        "fermented-yogurt": { "trust": "untrusted" }
       }
     }
   }

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { api, dateLabel } from "../lib/meetings";
 import { useLoad } from "../lib/use-load";
 import { MeetingActions, MeetingPane } from "./meeting";
-import AskYogurt from "../ask-yogurt";
+import AskYogurt from "../ask-fermented-yogurt";
 
 export default function MeetingList({ search = false }: { search?: boolean }) {
   const [query, setQuery] = useState("");
@@ -21,7 +21,7 @@ export default function MeetingList({ search = false }: { search?: boolean }) {
   const active = selected ?? value?.[0]?.id;
   const fallback = (
     <Action.Push
-      title="Ask Yogurt"
+      title="Ask Fermented Yogurt"
       icon={Icon.Message}
       target={<AskYogurt initialQuestion={query} />}
     />
@@ -51,7 +51,7 @@ export default function MeetingList({ search = false }: { search?: boolean }) {
         icon="icon.png"
         title={
           loading
-            ? "Yogurt is reading your meetings."
+            ? "Fermented Yogurt is reading your meetings."
             : error
               ? "Meetings are unavailable."
               : query.trim()
@@ -59,7 +59,7 @@ export default function MeetingList({ search = false }: { search?: boolean }) {
                 : "Your recorded meetings will appear here."
         }
         description={
-          error ?? (loading ? undefined : "You can ask Yogurt a question.")
+          error ?? (loading ? undefined : "You can ask Fermented Yogurt a question.")
         }
       />
       {/* shortcut: MCP search returns at most 100 matches, add paging when the server supports it. */}
