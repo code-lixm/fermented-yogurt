@@ -50,5 +50,6 @@ ios/FermentedYogurtKit/.swiftpm/
 
 # plans, specs and agent notes stay local
 docs/superpowers/
+docs/refactor-plan.md
 AGENTS.md
 CLAUDE.md
