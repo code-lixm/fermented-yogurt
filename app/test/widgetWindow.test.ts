@@ -67,7 +67,7 @@ let widget: ReturnType<typeof import('../src/main/widget').createWidget>
 beforeEach(async () => {
   vi.useFakeTimers()
   state.cursor = { x: 500, y: 400 }
-  vi.stubEnv('YOGURT_BACKGROUND', '0')
+  vi.stubEnv('FERMENTED_YOGURT_BACKGROUND', '0')
   vi.resetModules(); state.handlers.clear(); state.windows.length = 0
   state.notifications.length = 0; state.fake = false; state.stopPending = false; state.supported = true
   state.finished.mockReset().mockResolvedValue(); open.mockReset(); stop.mockReset()
@@ -355,7 +355,7 @@ describe('finished meeting notifications', () => {
     expect(widget.snapshot().notice).toMatchObject({ title: 'Meeting captured', body: 'Review' })
     expect(state.notifications).toHaveLength(0)
   })
-  it('skips the success banner when Yogurt was in front, but still warns', async () => {
+  it('skips the success banner when Fermented Yogurt was in front, but still warns', async () => {
     vi.resetModules()
     const { createWidget } = await import('../src/main/widget')
     widget = createWidget({ open, stop: vi.fn(), foreground: () => true, platform: 'darwin' })
@@ -371,8 +371,8 @@ describe('finished meeting notifications', () => {
   it('uses the existing save warning and does not notify again when Retry succeeds', async () => {
     state.stopPending = true
     finish(); await Promise.resolve()
-    expect(widget.snapshot().notice?.title).toBe('Recording stopped. Open Yogurt to finish saving.')
-    expect(widget.snapshot().view?.note?.text).toBe('Recording stopped. Open Yogurt to finish saving.')
+    expect(widget.snapshot().notice?.title).toBe('Recording stopped. Open Fermented Yogurt to finish saving.')
+    expect(widget.snapshot().view?.note?.text).toBe('Recording stopped. Open Fermented Yogurt to finish saving.')
     state.stopPending = false; state.change!(stopped)
     await Promise.resolve()
     expect(state.notifications).toHaveLength(1)
@@ -395,7 +395,7 @@ describe('finished meeting notifications', () => {
   })
   it.each(['fake', 'background', 'unsupported'] as const)('does not deliver a native notification in %s mode', async (mode) => {
     if (mode === 'background') {
-      vi.stubEnv('YOGURT_BACKGROUND', '1'); vi.resetModules()
+      vi.stubEnv('FERMENTED_YOGURT_BACKGROUND', '1'); vi.resetModules()
       const { createWidget } = await import('../src/main/widget')
       widget = createWidget({ open, stop: vi.fn(), foreground: () => false, platform: 'darwin' })
       state.start!({ id: 'meeting', title: 'Review', startedAt: 0 })
@@ -416,7 +416,7 @@ describe('finished meeting notifications', () => {
 })
 
 describe('hidden, the recorder does no work (the audit: its 4/s clock and meter kept running behind the main window)', () => {
-  it('is throttled like any hidden window while Yogurt is in front, and runs freely while it floats', async () => {
+  it('is throttled like any hidden window while Fermented Yogurt is in front, and runs freely while it floats', async () => {
     let front = true
     const { createWidget } = await import('../src/main/widget')
     const w = createWidget({ open, stop: vi.fn(), foreground: () => front, platform: 'darwin' })
@@ -440,7 +440,7 @@ it('hides an expanded pill immediately and keeps the note recording and warning 
   showRecordingPill = false; widget.visibilityChanged()
   expect(hide).toHaveBeenCalled()
   state.recording!({ t: 'warn', code: 'falling-behind' })
-  expect(widget.snapshot()).toMatchObject({ visible: false, view: { kind: 'recording', note: { text: 'Yogurt is falling behind. Some lines may be missing.' } } })
+  expect(widget.snapshot()).toMatchObject({ visible: false, view: { kind: 'recording', note: { text: 'Fermented Yogurt is falling behind. Some lines may be missing.' } } })
   expect(win.webContents.send).toHaveBeenCalledWith('widget:reset')
   expect(show).not.toHaveBeenCalled()
   expect(state.notifications).toHaveLength(0)

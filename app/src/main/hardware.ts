@@ -1,11 +1,12 @@
 import os from 'node:os'
-import type { Hardware, OS } from '@yogurt/picker'
+import type { Hardware, OS } from '@fermented-yogurt/picker'
 import { realDeps } from './downloader'
 
 export type SysInfo = { platform: string; arch: string; cpuModel: string; totalRamBytes: number; freeDiskGB: number; cores?: number }
 
 /** What the notes engine found (node-llama-cpp): the graphics it can use, their memory, their names. gpuType false: none */
-export type GpuProbe = { gpuType: string | false; vramTotalGB: number; unifiedGB: number; gpuNames: string[] }
+import type { GpuProbe } from '@fermented-yogurt/core/engine/hardware'
+export type { GpuProbe }
 
 /**
  * Graphics built into the processor, by the name the engine reports (it gives names, not kinds). Intel's Iris, UHD, HD

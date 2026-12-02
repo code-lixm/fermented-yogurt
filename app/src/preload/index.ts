@@ -5,14 +5,14 @@ import type { WidgetLayout } from '../shared/widgetMorph'
 import { contextBridge, ipcRenderer } from 'electron'
 import { capabilities, platformOf } from '../shared/platform'
 import { phoneCompanionOn, type CompanionStatus } from '../shared/companion'
-import type { AutoExportState, ChatView, ConversationSummary, ConversationView, NoteView, PromptAction, SetupState, UpdateStatus, WidgetView, YogurtApi } from '../shared/types'
+import type { AutoExportState, ChatView, ConversationSummary, ConversationView, EndpointInput, NoteView, PromptAction, ProviderCapability, ProviderInput, SetupState, SyncSummary, UpdateStatus, WidgetView, FermentedYogurtApi } from '../shared/types'
 
-const api: YogurtApi = {
+const api: FermentedYogurtApi = {
   reportRendererError: report => ipcRenderer.send('renderer:error', report),
   platform: process.platform,
   os: platformOf(process.platform, process.env),
   capabilities: capabilities(platformOf(process.platform, process.env)),
-  fake: process.env.YOGURT_FAKE === '1',
+  fake: process.env.FERMENTED_YOGURT_FAKE === '1',
   phone: phoneCompanionOn(process.env),
   models: {
     list: () => ipcRenderer.invoke('models:list'),
@@ -296,6 +296,32 @@ const api: YogurtApi = {
     import: () => ipcRenderer.invoke('backup:import'),
     show: () => { ipcRenderer.send('backup:show') },
   },
+  endpoints: {
+    list: () => ipcRenderer.invoke('endpoints:list'),
+    add: (input: EndpointInput) => ipcRenderer.invoke('endpoints:add', input),
+    update: (id: string, input: EndpointInput) => ipcRenderer.invoke('endpoints:update', id, input),
+    remove: (id: string) => ipcRenderer.invoke('endpoints:remove', id),
+    activate: (id: string) => ipcRenderer.invoke('endpoints:activate', id),
+    test: (id: string) => ipcRenderer.invoke('endpoints:test', id),
+    sync: () => ipcRenderer.invoke('endpoints:sync'),
+    onSync: (cb) => {
+      const listener = (_e: unknown, summary: SyncSummary) => cb(summary)
+      ipcRenderer.on('endpoints:sync', listener)
+      return () => { ipcRenderer.removeListener('endpoints:sync', listener) }
+    },
+  },
+  providers: {
+    list: () => ipcRenderer.invoke('providers:list'),
+    save: (input: ProviderInput) => ipcRenderer.invoke('providers:save', input),
+    remove: (id: string) => ipcRenderer.invoke('providers:remove', id),
+    prefer: (capability: ProviderCapability, providerId?: string) => ipcRenderer.invoke('providers:prefer', capability, providerId),
+    test: (id: string) => ipcRenderer.invoke('providers:test', id),
+  },
+  hub: {
+    status: () => ipcRenderer.invoke('hub:status'),
+    pair: () => ipcRenderer.invoke('hub:pair'),
+    setAllowed: (allowed: boolean) => ipcRenderer.invoke('hub:setAllowed', allowed),
+  },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
     setTheme: (v) => ipcRenderer.invoke('settings:theme', v),
@@ -361,4 +387,4 @@ const api: YogurtApi = {
     },
   },
 }
-contextBridge.exposeInMainWorld('yogurt', api)
+contextBridge.exposeInMainWorld('fermentedYogurt', api)

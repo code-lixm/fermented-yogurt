@@ -46,7 +46,7 @@ export function pickName(stem: string, id: string, taken: Set<string>, onDisk: (
 
 /** the meeting id a file of ours carries in its front matter */
 export function idInFile(head: string): string | null {
-  return /^---\r?\nyogurt-id: ([\w-]+)\r?\n/.exec(head)?.[1] ?? null
+  return /^---\r?\nfermented-yogurt-id: ([\w-]+)\r?\n/.exec(head)?.[1] ?? null
 }
 
 const TRACKS = ['me', 'them'] as const
@@ -73,7 +73,7 @@ export function recordingLine(audio: AudioCopies): string {
 export function exportMarkdown(m: Meeting, notes: Notes, segments: Segment[], credit: boolean, audio: AudioCopies = {}): string {
   const summary = notes.enhanced != null
   const body = toMarkdownFile(m, summary ? notes.enhanced! : notes.mine, segments, credit, summary ? notes.mine : '', recordingLine(audio))
-  return `---\nyogurt-id: ${m.id}\n---\n\n${body}`
+  return `---\nfermented-yogurt-id: ${m.id}\n---\n\n${body}`
 }
 
 /** Write once a meeting has been quiet for quietMs, but at least every maxMs while it keeps changing */
@@ -157,7 +157,7 @@ export function createAutoExporter(d: {
 
   /** a whole file or none: a syncing app never sees half of one */
   async function whole(file: string, put: (tmp: string) => Promise<void>) {
-    const tmp = join(dirname(file), `.${randomUUID()}.yogurt-tmp`)
+    const tmp = join(dirname(file), `.${randomUUID()}.fermented-yogurt-tmp`)
     try {
       await put(tmp)
       await rename(tmp, file)
@@ -166,7 +166,7 @@ export function createAutoExporter(d: {
 
   /**
    * Each side's recording beside the note, copied again only when its size changed (a resumed meeting). A copy stays,
-   * with its link, after its recording is deleted in Yogurt. A file of that name that isn't ours is left alone,
+   * with its link, after its recording is deleted in Fermented Yogurt. A file of that name that isn't ours is left alone,
    * unless it is the same size: then it is ours from before the index was lost.
    */
   async function copyAudio(dir: string, id: string, noteName: string, was: AudioCopies = {}): Promise<AudioCopies> {

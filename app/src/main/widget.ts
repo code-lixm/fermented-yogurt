@@ -1,4 +1,4 @@
-import { recordingSpeech, silentSpeech } from '../shared/speechWave'
+import { recordingSpeech, silentSpeech, speechAt, speechBars } from '../shared/speechWave'
 import { BrowserWindow, ipcMain, Notification, screen } from 'electron'
 import { join } from 'node:path'
 import type { Meeting } from './store'
@@ -10,11 +10,12 @@ import { floatingType, floatOverFullScreen } from './float'
 import { isFake } from './paths'
 import { t, onLanguage } from '../shared/i18n'
 import { widgetLayout, widgetDragLayout, widgetRestLayout, widgetSizedPill, widgetContains, type WidgetSurface, type WidgetLayout } from '../shared/widgetMorph'
+import { overlayHelperPath, startNativeOverlay, type NativeOverlay } from './nativeOverlay'
 
-const BACKGROUND = process.env.YOGURT_BACKGROUND === '1'
+const BACKGROUND = process.env.FERMENTED_YOGURT_BACKGROUND === '1'
 const FIRST_W = 79, FIRST_H = 42
 
-/** Remembered while Yogurt runs, including the next meeting and temporary warning cards. */
+/** Remembered while Fermented Yogurt runs, including the next meeting and temporary warning cards. */
 let lastWidth = FIRST_W
 let lastPosition: { x: number; y: number } | null = null
 
@@ -67,12 +68,18 @@ const broadcast = (channel: string, v: unknown) => { for (const w of BrowserWind
 export function createWidget(d: { open(meetingId: string): void; stop(meetingId: string): void; foreground(): boolean; showRecordingPill?(): boolean; os?: string
   /** the computer the windows are made for (a Mac's panel, a tool window elsewhere) */
   windowOs?: string
-  /** the computer Yogurt really runs on (tests pass one) */
+  /** the computer Fermented Yogurt really runs on (tests pass one) */
   platform?: NodeJS.Platform }) {
   const model = new WidgetModel(d.os)
   let speech = silentSpeech
   const floors = { me: [] as number[], them: [] as number[] }
   let win: BrowserWindow | undefined
+  /**
+   * The recording pill, drawn by the system instead of by a browser window: a small helper shows one panel and
+   * takes the bar heights over stdin. It is opt-in until it is as good as the browser one in every state.
+   */
+  const nativeWanted = (d.platform ?? process.platform) === 'darwin' && process.env.FERMENTED_YOGURT_NATIVE_OVERLAY === '1'
+  let native: NativeOverlay | null = null
   /**
    * Linux (X11): Electron crashes when a window is destroyed while the X server still answers about its size, as
    * after stopping a recording a moment after it started. There a stopped pill is only hidden, and destroyed once
@@ -131,6 +138,8 @@ export function createWidget(d: { open(meetingId: string): void; stop(meetingId:
     if (!shown) { clearTimeout(pointerTimer); pressed = false; win?.webContents.send('widget:reset') }
     hitTest(); poll()
     if (!win || win.isDestroyed()) return
+    // the native pill is the one that is seen; the browser window keeps out of the way
+    if (native) { win.hide(); return }
     // hidden, it is throttled like any hidden window (its clock, meter and preview pause); floating over other apps it
     // runs freely, which is why the window is made with throttling off
     win.webContents.setBackgroundThrottling(!shown)
@@ -175,6 +184,13 @@ export function createWidget(d: { open(meetingId: string): void; stop(meetingId:
     notifyOnChange = false; notice = null; stopPressed = false
     model.start({ id: m.id, title: m.title, transcriptionDeferred: m.transcriptionDeferred, transcriptionManual: m.transcriptionState === 'manual', startedAt: m.resume ? m.resume.startedAt - m.resume.capturedMs : m.startedAt })
     open(); push()
+    if (nativeWanted) {
+      native = startNativeOverlay({
+        path: overlayHelperPath(),
+        onOpen: () => { const id = model.meetingId; if (id) d.open(id) },
+        onStop: () => { const id = model.meetingId; if (id) d.stop(id) },
+      })
+    }
   })
   onMeetingStop((m: Meeting) => {
     if (model.meetingId !== m.id || model.view(Date.now())?.kind !== 'recording') return
@@ -182,6 +198,7 @@ export function createWidget(d: { open(meetingId: string): void; stop(meetingId:
     model.stop(Date.now())
     notifyOnChange = true
     stoppedHere = stopPressed || d.foreground(); stopPressed = false
+    native?.close(); native = null
     close(); push()
   })
   // renamed in the note while it records
@@ -212,6 +229,8 @@ export function createWidget(d: { open(meetingId: string): void; stop(meetingId:
     if (e.t === 'level') {
       speech = recordingSpeech(speech, e, floors, micIsOff(model.micState), performance.timeOrigin + performance.now())
       broadcast('widget:level', { me: e.me, them: e.them, speech })
+      // the native pill draws the same five bars the browser one does
+      if (native) native.send({ t: 'bars', values: speechBars(speechAt(speech, performance.timeOrigin + performance.now()), false).heights })
     } else if (e.t === 'mic-state' && e.meetingId === model.meetingId) {
       if (micIsOff(model.micState) !== micIsOff(e.state)) speech = silentSpeech
       model.micState = e.state

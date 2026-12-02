@@ -1,2 +1,1 @@
-/** A one-time instruction for regenerating a summary. */
-export const REWRITE_NOTE_MAX = 240
+export * from '@fermented-yogurt/core/shared/rewriteNote'

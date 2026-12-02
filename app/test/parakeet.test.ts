@@ -35,15 +35,15 @@ describe('which engine reads a track', () => {
 })
 
 describe('the kill switch', () => {
-  it('YOGURT_ASR=whisper, or "asr": "whisper" in the settings file, turns Parakeet off and says which', () => {
-    expect(asrKillSwitch({ YOGURT_ASR: 'whisper' })).toBe('YOGURT_ASR=whisper')
-    expect(asrKillSwitch({ YOGURT_ASR: ' Whisper ' })).toBeTruthy()
+  it('FERMENTED_YOGURT_ASR=whisper, or "asr": "whisper" in the settings file, turns Parakeet off and says which', () => {
+    expect(asrKillSwitch({ FERMENTED_YOGURT_ASR: 'whisper' })).toBe('FERMENTED_YOGURT_ASR=whisper')
+    expect(asrKillSwitch({ FERMENTED_YOGURT_ASR: ' Whisper ' })).toBeTruthy()
     expect(asrKillSwitch({}, { asr: 'whisper' })).toContain('settings.json')
   })
   it('anything else leaves it on', () => {
     expect(asrKillSwitch({})).toBeNull()
-    expect(asrKillSwitch({ YOGURT_ASR: 'parakeet' }, { asr: 'auto' })).toBeNull()
-    expect(asrKillSwitch({ YOGURT_ASR: '' }, { asr: 1 })).toBeNull()
+    expect(asrKillSwitch({ FERMENTED_YOGURT_ASR: 'parakeet' }, { asr: 'auto' })).toBeNull()
+    expect(asrKillSwitch({ FERMENTED_YOGURT_ASR: '' }, { asr: 1 })).toBeNull()
   })
 })
 

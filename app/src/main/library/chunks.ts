@@ -2,6 +2,7 @@ import { AUDIO_SPEAKER } from '../../shared/audioUpload'
 import { micVoice } from '../../shared/micVoice'
 import type { Segment } from '../store'
 import { transcriptText } from '../notes/enhance'
+import type { Chunk } from '@fermented-yogurt/core/store/chunks'
 
 /**
  * A meeting's transcript cut into pieces of about 300 words, for search across meetings: big enough to hold a point
@@ -10,7 +11,7 @@ import { transcriptText } from '../notes/enhance'
  */
 export const CHUNK_WORDS = 300
 
-export type Chunk = { startMs: number; endMs: number; text: string; speakers: string[] }
+export type { Chunk }
 
 const who = (s: Segment) => (s.speaker === AUDIO_SPEAKER ? 'Audio' : s.track === 'me' ? micVoice(s) ?? 'You' : s.speaker || 'Them')
 const count = (s: string) => s.split(/\s+/).filter(Boolean).length

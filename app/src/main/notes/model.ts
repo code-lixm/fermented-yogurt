@@ -1,4 +1,5 @@
 import { CONTEXT, MIN_CONTEXT, type EngineMessage } from '../../shared/engine-protocol'
+import { localProvider, type ProviderRouter } from '@fermented-yogurt/core'
 import { GraphicsFullError, GraphicsGaveUpError, type Engine } from '../engine'
 import type { Llm } from './enhance'
 import { readInSteps } from './readAhead'
@@ -19,6 +20,15 @@ export function heldMatch(held: string, prompt: string): string {
 /** steps down when the card runs out of memory: 43 layers, 21, 10, 5, then the processor */
 const FULL_TRIES = 5
 
+/**
+ * How much room an online model gets, when it is the one that answers: it is not known, so a safe middle of the
+ * road is used. The notes are split by this number, so a smaller one means more, shorter parts.
+ */
+const ONLINE_CONTEXT = 16_384
+
+/** an estimate of the tokens in a text, for a server whose tokenizer we cannot ask */
+const estimateTokens = (text: string): number => Math.ceil(text.length / 3)
+
 /** an earlier prompt and answer, as the conversation they were */
 const before = (pairs: string[] = []): EngineMessage[] => pairs.map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content }))
 
@@ -32,6 +42,8 @@ export function createNotesModel(o: { engine: Engine; modelPath: () => string | 
   contextSize?: number
   /** let go of what must not sit in memory next to the model (whisper-server on a Mac with little memory) */
   beforeLoad?: () => Promise<void>
+  /** where the work goes: the local model, or a server the user picked for text */
+  router?: ProviderRouter
 }) {
   let loaded: { path: string; contextSize: number } | undefined
   let loading: Promise<{ path: string; contextSize: number }> | undefined
@@ -66,25 +78,64 @@ export function createNotesModel(o: { engine: Engine; modelPath: () => string | 
   })
   const load = (signal?: AbortSignal) => again(() => ensure(signal), () => !signal?.aborted)
 
+  /**
+   * One answer from the model on this computer, word by word. The read ahead and the card fallbacks belong here:
+   * they are about the local model, and an online server has neither.
+   */
+  const askLocal = async (messages: EngineMessage[], opts: { maxTokens?: number; temperature?: number } | undefined, onToken: (text: string) => void, signal?: AbortSignal): Promise<string> => {
+    const prompt = messages[messages.length - 1]?.content ?? ''
+    // only for a prompt long enough to be worth reading ahead: a meeting's notes or a question about one
+    if (prompt.length > 20_000) console.info('NOTES', `prompt ${heldMatch(held, prompt)}`)
+    // not known while it runs; the worker skips what it already holds, so knowing less only costs a check
+    held = ''
+    let wrote = false
+    const ask = () => o.engine.chat({ messages, ...(opts?.maxTokens ? { maxTokens: opts.maxTokens } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }, (t) => { wrote = true; onToken(t) }, signal)
+    // no word came on the graphics card: loaded again without it, and asked again (nothing was shown yet)
+    let first = true
+    return again(async () => { if (!first) await ensure(signal); first = false; return ask() }, () => !wrote && !signal?.aborted)
+      .then((r) => { if (!signal?.aborted) held = messages[0].content; return r })
+  }
+
+  /**
+   * The local model as a provider, so the router has one to fall back to. Without it the router would find nothing
+   * local and pick an online server by accident, which is the one thing that must never happen on its own.
+   */
+  const provider = localProvider('local', 'On this computer', {
+    chat: async ({ messages, signal }) => {
+      const text = await askLocal(messages as EngineMessage[], undefined, () => {}, signal)
+      return { text }
+    },
+  })
+
   return {
+    /** the local model, as a provider: the app puts it in the router */
+    provider,
     /** the model, loaded; a stopped job's signal stops what it is writing */
     async llm(signal?: AbortSignal): Promise<Llm> {
+      // the server the user picked for text: the local model is not even loaded, so nothing is downloaded for it
+      const picked = o.router?.pick('chat')
+      const online = picked && picked.origin === 'online' && picked.chat ? picked : undefined
+      if (online) {
+        const chat = online.chat!
+        return {
+          contextSize: ONLINE_CONTEXT,
+          count: async (texts) => texts.map(estimateTokens),
+          chat: async (prompt, onToken, opts) => {
+            const messages: EngineMessage[] = [...before(opts?.before), { role: 'user', content: prompt }]
+            const answer = await chat({ messages, signal })
+            // a server that does not stream: the whole answer at once
+            onToken(answer.text)
+            return answer.text
+          },
+        }
+      }
       const m = await load(signal)
       return {
         contextSize: m.contextSize,
         count: (texts) => o.engine.count(texts, signal),
         chat: (prompt, onToken, opts) => {
           const messages: EngineMessage[] = [...before(opts?.before), { role: 'user', content: prompt }]
-          // only for a prompt long enough to be worth reading ahead: a meeting's notes or a question about one
-          if (prompt.length > 20_000) console.info('NOTES', `prompt ${heldMatch(held, prompt)}`)
-          // not known while it runs; the worker skips what it already holds, so knowing less only costs a check
-          held = ''
-          let wrote = false
-          const ask = () => o.engine.chat({ messages, ...(opts?.maxTokens ? { maxTokens: opts.maxTokens } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }, (t) => { wrote = true; onToken(t) }, signal)
-          // no word came on the graphics card: loaded again without it, and asked again (nothing was shown yet)
-          let first = true
-          return again(async () => { if (!first) await ensure(signal); first = false; return ask() }, () => !wrote && !signal?.aborted)
-            .then((r) => { if (!signal?.aborted) held = messages[0].content; return r })
+          return askLocal(messages, opts, onToken, signal)
         },
         readAhead: async (text, stop) => {
           const s = stop ?? signal

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 test('a pending seek keeps its requested position when an older media clock update arrives', async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
-    ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-player-clock-')),
+    ...process.env, FERMENTED_YOGURT_FAKE: '1', FERMENTED_YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'fermented-yogurt-player-clock-')),
   } })
   try {
     const page = await app.firstWindow()

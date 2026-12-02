@@ -57,11 +57,11 @@ describe('pickName', () => {
 
 describe('idInFile', () => {
   it('reads the meeting id from the front matter', () => {
-    expect(idInFile('---\nyogurt-id: abc-123\n---\n\n# Hi')).toBe('abc-123')
-    expect(idInFile('---\r\nyogurt-id: abc\r\n---')).toBe('abc')
+    expect(idInFile('---\nfermented-yogurt-id: abc-123\n---\n\n# Hi')).toBe('abc-123')
+    expect(idInFile('---\r\nfermented-yogurt-id: abc\r\n---')).toBe('abc')
   })
   it('is null for any other file', () => {
-    expect(idInFile('# Notes\nyogurt-id: abc')).toBeNull()
+    expect(idInFile('# Notes\nfermented-yogurt-id: abc')).toBeNull()
     expect(idInFile('')).toBeNull()
   })
 })
@@ -74,7 +74,7 @@ describe('exportMarkdown', () => {
   const segments = [seg(0, 'me', 'Hello there.'), seg(65_000, 'them', 'Hi!', 'Ada')]
   it('has the id up front, then title, date, people, summary, own notes and the transcript with names and times', () => {
     const out = exportMarkdown(meeting(), { mine: 'call the bank', enhanced: '## Summary\n- ship it', edited: false }, segments, false)
-    expect(out.startsWith('---\nyogurt-id: m1\n---\n\n# Roadmap\n')).toBe(true)
+    expect(out.startsWith('---\nfermented-yogurt-id: m1\n---\n\n# Roadmap\n')).toBe(true)
     expect(out).toContain('With: Ada, Lin')
     expect(out.indexOf('## Summary')).toBeLessThan(out.indexOf('## My notes'))
     expect(out.indexOf('call the bank')).toBeGreaterThan(out.indexOf('## My notes'))
@@ -163,7 +163,7 @@ describe('createAutoExporter', () => {
 
   beforeEach(() => {
     store = openStore(':memory:')
-    root = mkdtempSync(join(tmpdir(), 'yogurt-auto-export-'))
+    root = mkdtempSync(join(tmpdir(), 'fermented-yogurt-auto-export-'))
     folder = join(root, 'Notes'); mkdirSync(folder)
     on = true; busy = new Set(); now = 0; statuses.length = 0; recordings = undefined
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -333,7 +333,7 @@ describe('createAutoExporter', () => {
       expect(note('2026-03-07 0905 Daily.md')).toContain('(2026-03-07%200905%20Daily%20-%20me.m4a)')
     })
 
-    it('keeps the copy and its link after the recording is deleted in Yogurt, or the option is turned off', async () => {
+    it('keeps the copy and its link after the recording is deleted in Fermented Yogurt, or the option is turned off', async () => {
       const x = make(); x.start()
       const m = add('Sync'); record(m.id, 'me', 'my voice'); await settle(x)
       rmSync(join(recordings!, m.id), { recursive: true })

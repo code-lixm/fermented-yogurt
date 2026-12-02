@@ -65,7 +65,7 @@ beforeEach(() => {
     meeting = { ...meeting, paused: paused || undefined }; meetingChanged(); return true
   })
   stopSummary.mockResolvedValue(undefined)
-  vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn(), matchMedia: () => ({ matches: true }), yogurt: {
+  vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn(), matchMedia: () => ({ matches: true }), fermentedYogurt: {
     meetings: { get: async () => meeting, onChange: (cb: typeof meetingChanged) => { meetingListeners.add(cb); return ()=>meetingListeners.delete(cb) }, resume, setPaused, stop: vi.fn() },
     notes: { stop: stopSummary, setMine: async (_id: string, _text: string, revision: number) => ({ revision, status: 'saved' }), get: async () => notes, onChange: (cb: typeof notesChanged) => { notesChanged = cb; return vi.fn() } },
     transcript: { get: transcriptGet, onSegment: (cb: typeof segmentChanged) => { segmentChanged = cb; return vi.fn() }, onSpeakers: (cb: typeof transcriptChanged) => { transcriptChanged = cb; return vi.fn() } },
@@ -238,11 +238,11 @@ it('waits for the first notes model but allows generation during an optional upg
   notes = { ...notes, status: 'done', enhanced: '## Plan' }; requested = undefined
   await render(); await render()
   setupChanged({ phase: 'ready', fraction: 1, notesDownloading: true }); await render()
-  expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: 'Waiting for Yogurt AI to download' })
+  expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: 'Waiting for Fermented Yogurt AI to download' })
   setupChanged({ phase: 'ready', fraction: 1, notesUpgradeDownloading: true }); await render()
   expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: undefined })
   setupChanged({ phase: 'ready', fraction: 1, notesError: 'Download failed' }); await render()
-  expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: 'Waiting for Yogurt AI to download' })
+  expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: 'Waiting for Fermented Yogurt AI to download' })
 })
 
 
@@ -299,7 +299,7 @@ it('offers manual generation in Summary and uses the same write path as the menu
   meeting = { ...meeting, summaryManual: true }
   notes = { ...notes, status: 'idle', mine: 'Keep this decision.' }
   const writeAgain = vi.fn()
-  window.yogurt.notes.writeAgain = writeAgain
+  window.fermentedYogurt.notes.writeAgain = writeAgain
   await render(); await render()
   expect(find(tree, 'note-summary-tab')).toBeDefined()
   ;(find(tree, 'note-summary-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 0 })
@@ -346,7 +346,7 @@ it.each([false, true])('the note overflow shares header controls and finish hand
   expect(find(tree, 'note-pause')!.props.label).toBe(paused ? 'Pause recording' : 'Resume recording')
   expect(resume).not.toHaveBeenCalled()
   actions.stop(false); await render()
-  expect(window.yogurt.meetings.stop).toHaveBeenCalledExactlyOnceWith(meeting.id)
+  expect(window.fermentedYogurt.meetings.stop).toHaveBeenCalledExactlyOnceWith(meeting.id)
   expect(find(tree, 'note-finishing')).toBeDefined()
   expect(find(tree, NoteMenu)!.props.recordingActions).toBeUndefined()
 })

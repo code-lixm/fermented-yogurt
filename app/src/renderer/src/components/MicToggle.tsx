@@ -8,7 +8,7 @@ export function MicToggle({ id, state, paused, pill }: { id: string; state?: Mic
   const off = micIsOff(state)
   const pending = !!micPendingAction(state)
   const label = off ? t('Unmute my mic') : t('Mute my mic')
-  const tooltip = off ? t('Unmute my mic in Yogurt') : t('Mute my mic in Yogurt')
+  const tooltip = off ? t('Unmute my mic in Fermented Yogurt') : t('Mute my mic in Fermented Yogurt')
   const Icon = state === 'unconfirmed' ? TriangleAlert : off ? MicOff : Mic
   const props = {
     'data-testid': pill ? 'widget-mic' : 'note-mic',
@@ -16,7 +16,7 @@ export function MicToggle({ id, state, paused, pill }: { id: string; state?: Mic
     'aria-busy': pending,
     disabled: paused || pending || state === 'unconfirmed',
     onClick: (event: MouseEvent<HTMLButtonElement>) => {
-      if (!pending && event.detail <= 1) void window.yogurt.meetings.setMicMuted(id, !off)
+      if (!pending && event.detail <= 1) void window.fermentedYogurt.meetings.setMicMuted(id, !off)
     },
     onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
       if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
@@ -40,7 +40,7 @@ export function MicFeedback({ state, paused }: { state?: MicState; paused?: bool
   const off = micIsOff(state)
   const text = pending === 'muting' ? t('Muting mic…') : pending === 'unmuting' ? t('Unmuting mic…')
     : state === 'unconfirmed' ? t('Mic mute couldn’t be confirmed.') : state === 'still-off' ? t('Mic is still off. Try again.')
-    : off && paused ? t('Mic will stay off on resume') : off ? t('Mic off in Yogurt') : t('Mic on in Yogurt')
+    : off && paused ? t('Mic will stay off on resume') : off ? t('Mic off in Fermented Yogurt') : t('Mic on in Fermented Yogurt')
   const quiet = !state || state === 'on' || (state === 'off' && !paused)
   if (pending) return <p role="status" className={slow === pending ? 'mic-pending-status' : 'sr-only'}>{slow === pending ? text : ''}</p>
   return <p role="status" className={quiet ? 'sr-only' : 'mic-feedback'}>{text}</p>

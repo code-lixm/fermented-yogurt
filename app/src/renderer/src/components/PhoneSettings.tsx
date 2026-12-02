@@ -20,7 +20,7 @@ function lastSeen(at: number, now: number) {
 
 /** Settings → iPhone */
 export function PhoneSettings() {
-  return globalThis.window?.yogurt?.phone ? createElement(PhoneSection) : null
+  return globalThis.window?.fermentedYogurt?.phone ? createElement(PhoneSection) : null
 }
 
 /** pair the iPhone app with a code, see the paired phone, unpair it */
@@ -33,8 +33,8 @@ function PhoneSection() {
   useEffect(() => {
     // a push that lands before the first answer is newer than it
     let live = true, pushed = false
-    void window.yogurt.companion.status().then((s) => { if (live && !pushed) setStatus(s) }, () => { if (live && !pushed) setStatus(null) })
-    const off = window.yogurt.companion.onStatus((s) => { pushed = true; setStatus(s) })
+    void window.fermentedYogurt.companion.status().then((s) => { if (live && !pushed) setStatus(s) }, () => { if (live && !pushed) setStatus(null) })
+    const off = window.fermentedYogurt.companion.onStatus((s) => { pushed = true; setStatus(s) })
     return () => { live = false; off() }
   }, [])
   // the countdown moves every second, "last seen" by the minute
@@ -54,12 +54,12 @@ function PhoneSection() {
   }
   const start = () => act(async () => {
     setFailed(false); setConfirming(false)
-    const r = await window.yogurt.companion.startPairing().catch(() => ({ ok: false, status: null }))
+    const r = await window.fermentedYogurt.companion.startPairing().catch(() => ({ ok: false, status: null }))
     if (!r.ok) setFailed(true)
     return r.status
   })
-  const cancel = () => act(() => window.yogurt.companion.cancelPairing())
-  const unpair = () => act(async () => { setConfirming(false); return window.yogurt.companion.unpair() })
+  const cancel = () => act(() => window.fermentedYogurt.companion.cancelPairing())
+  const unpair = () => act(async () => { setConfirming(false); return window.fermentedYogurt.companion.unpair() })
 
   const pairing = status?.pairing
   const paired = status?.paired
@@ -68,15 +68,15 @@ function PhoneSection() {
     : <div role="alert" data-testid="phone-network" className="phone-network">
       <TriangleAlert size={18} aria-hidden="true" />
       <div className="phone-network-copy">
-        {globalThis.window?.yogurt?.platform === 'darwin' ? <>
-          <p className="phone-network-title">{t('Yogurt needs Local Network access')}</p>
-          <p className="phone-network-body">{t('Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.')}</p>
-          <button type="button" data-settings-item data-testid="phone-network-settings" className="workspace-button" onClick={() => void window.yogurt.companion.openNetworkSettings().catch(() => {})}>{t('Open Privacy & Security settings')}</button>
-        </> : <p>{t("Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.")}</p>}
+        {globalThis.window?.fermentedYogurt?.platform === 'darwin' ? <>
+          <p className="phone-network-title">{t('Fermented Yogurt needs Local Network access')}</p>
+          <p className="phone-network-body">{t('Allow Fermented Yogurt in Local Network settings. If it isn’t listed, restart Fermented Yogurt.')}</p>
+          <button type="button" data-settings-item data-testid="phone-network-settings" className="workspace-button" onClick={() => void window.fermentedYogurt.companion.openNetworkSettings().catch(() => {})}>{t('Open Privacy & Security settings')}</button>
+        </> : <p>{t("Your iPhone can't see this computer. Allow Fermented Yogurt through your firewall on private networks.")}</p>}
       </div>
     </div>
-  const notice = status?.error === 'keychain' ? t("Yogurt couldn't reach this computer's secure storage, so it can't pair right now.")
-    : failed || status?.error === 'listen' ? t("Yogurt couldn't start pairing. Try again.")
+  const notice = status?.error === 'keychain' ? t("Fermented Yogurt couldn't reach this computer's secure storage, so it can't pair right now.")
+    : failed || status?.error === 'listen' ? t("Fermented Yogurt couldn't start pairing. Try again.")
     : status?.pairingClosed === 'tooMany' ? t('Too many wrong codes. Start pairing again.')
     : status?.pairingClosed === 'expired' ? t('The code ran out. Start pairing again.')
     : ''
@@ -87,7 +87,7 @@ function PhoneSection() {
     <div className="settings-group">
       {pairing ? <div data-testid="phone-pairing" className="settings-row">
         <div className="settings-row-copy">
-          <p className="settings-label">{t('Open Yogurt on your iPhone and type this code')}</p>
+          <p className="settings-label">{t('Open Fermented Yogurt on your iPhone and type this code')}</p>
           <p data-testid="phone-code" dir="ltr" aria-label={pairing.code.split('').join(' ')} className="my-2 flex gap-3 font-mono text-[28px] leading-[36px] font-semibold tracking-[0.12em] tabular-nums">
             <span>{pairing.code.slice(0, 3)}</span><span>{pairing.code.slice(3)}</span>
           </p>
@@ -105,7 +105,7 @@ function PhoneSection() {
               {status.connected && <span data-testid="phone-live-dot" aria-hidden="true" className="phone-live-dot inline-block size-2 shrink-0 rounded-full" style={{ backgroundColor: 'var(--status-live)' }} />}
               {status.connected ? t('Connected') : paired.lastSeen == null ? t('Not connected yet') : lastSeen(paired.lastSeen, now)}
             </p>}
-          {status.error === 'listen' && <p role="alert" data-testid="phone-notice" className="settings-description text-danger">{t("Your iPhone can't reach this computer right now. Try restarting Yogurt.")}</p>}
+          {status.error === 'listen' && <p role="alert" data-testid="phone-notice" className="settings-description text-danger">{t("Your iPhone can't reach this computer right now. Try restarting Fermented Yogurt.")}</p>}
         </div>
         {confirming ? <div className="flex shrink-0 gap-2">
           <button type="button" data-testid="phone-unpair-cancel" disabled={busy} onClick={() => setConfirming(false)} className="workspace-button">{t('Cancel')}</button>
@@ -116,7 +116,7 @@ function PhoneSection() {
       : <div data-testid="phone-unpaired" className="settings-row">
         <Smartphone size={16} aria-hidden="true" className="shrink-0 text-muted" />
         <div className="settings-row-copy">
-          <p className="settings-label">{t('Already have Yogurt on your iPhone?')}</p>
+          <p className="settings-label">{t('Already have Fermented Yogurt on your iPhone?')}</p>
           {notice && <p role="alert" data-testid="phone-notice" className="settings-description text-danger">{notice}</p>}
         </div>
         {status?.error !== 'keychain' && pairButton}

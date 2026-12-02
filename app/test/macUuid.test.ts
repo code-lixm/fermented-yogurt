@@ -110,7 +110,7 @@ it.each([
 })
 
 const dirs: string[] = []
-function temp() { const dir = mkdtempSync(join(tmpdir(), 'yogurt-uuid-')); dirs.push(dir); return dir }
+function temp() { const dir = mkdtempSync(join(tmpdir(), 'fermented-yogurt-uuid-')); dirs.push(dir); return dir }
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }) })
 
 it.skipIf(process.platform !== 'darwin')('checks and rewrites a bundle without the optional Electron download', () => {
@@ -160,16 +160,16 @@ it.skipIf(process.platform !== 'darwin')('keeps the same UUID across app version
 })
 
 it('keeps the Linux launcher hook and leaves Windows alone', async () => {
-  const dir = temp(), packager = { executableName: 'yogurt', addElectronFuses: undefined }
-  writeFileSync(join(dir, 'yogurt'), 'original binary')
+  const dir = temp(), packager = { executableName: 'fermented-yogurt', addElectronFuses: undefined }
+  writeFileSync(join(dir, 'fermented-yogurt'), 'original binary')
   await afterPack({ electronPlatformName: 'linux', appOutDir: dir, packager })
-  expect(readFileSync(join(dir, 'yogurt-bin'), 'utf8')).toBe('original binary')
-  expect(readFileSync(join(dir, 'yogurt'), 'utf8')).toContain('--ozone-platform=x11')
+  expect(readFileSync(join(dir, 'fermented-yogurt-bin'), 'utf8')).toBe('original binary')
+  expect(readFileSync(join(dir, 'fermented-yogurt'), 'utf8')).toContain('--ozone-platform=x11')
   expect(typeof packager.addElectronFuses).toBe('function')
   await afterPack({ electronPlatformName: 'win32' })
 })
 
 it('checks packaged UUIDs in both local and CI release paths', () => {
   expect(readFileSync(join(__dirname, '../scripts/release-mac.sh'), 'utf8')).toContain('node scripts/mac-uuid.cjs "$APP"')
-  expect(readFileSync(join(__dirname, '../../.github/workflows/release.yml'), 'utf8')).toContain('node app/scripts/mac-uuid.cjs app/dist/mac-arm64/Yogurt.app')
+  expect(readFileSync(join(__dirname, '../../.github/workflows/release.yml'), 'utf8')).toContain('node app/scripts/mac-uuid.cjs app/dist/mac-arm64/Fermented Yogurt.app')
 })

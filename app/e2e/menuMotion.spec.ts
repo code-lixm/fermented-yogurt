@@ -12,7 +12,7 @@ const menus = [
 
 async function launch() {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
-    ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-menu-motion-')),
+    ...process.env, FERMENTED_YOGURT_FAKE: '1', FERMENTED_YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'fermented-yogurt-menu-motion-')),
   } })
   const page = await app.firstWindow()
   await expect(page.getByTestId('home')).toBeVisible()

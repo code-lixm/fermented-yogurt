@@ -1,4 +1,4 @@
-// Bonjour for the companion: the phone finds this computer as _yogurt._tcp on the local network.
+// Bonjour for the companion: the phone finds this computer as _fermented._tcp on the local network.
 import { Bonjour, type Service } from 'bonjour-service'
 import { networkInterfaces } from 'node:os'
 
@@ -40,7 +40,8 @@ export function bonjourAdvertiser(log: (...parts: unknown[]) => void): Advertise
       current = key
       try {
         bonjour ??= new Bonjour(undefined, (err: NodeJS.ErrnoException) => failure(err, 'mdns error'))
-        const s = service = bonjour.publish({ name: a.name, type: 'yogurt', protocol: 'tcp', port: a.port, txt: a.txt })
+        // the type must match what the phone browses (_fermented._tcp) and stay within the 15 characters Bonjour allows
+        const s = service = bonjour.publish({ name: a.name, type: 'fermented', protocol: 'tcp', port: a.port, txt: a.txt })
         // The dependency patch forwards send errors and emits up only after a successful announcement.
         s.on('error', (err: NodeJS.ErrnoException) => { if (service === s) failure(err, 'advert error') })
         s.on('up', () => {

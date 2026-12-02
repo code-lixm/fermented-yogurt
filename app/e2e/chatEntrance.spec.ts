@@ -3,11 +3,11 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const before = process.env.YOGURT_UI_REVIEW === 'before'
+const before = process.env.FERMENTED_YOGURT_UI_REVIEW === 'before'
 
 test('Ask starters hide without moving the landing layout', async ({}, info) => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
-    ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-chat-entrance-')),
+    ...process.env, FERMENTED_YOGURT_FAKE: '1', FERMENTED_YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'fermented-yogurt-chat-entrance-')),
   } })
   try {
     const page = await app.firstWindow()
