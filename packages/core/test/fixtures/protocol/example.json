@@ -1,0 +1,64 @@
+{
+  "log": {
+    "format": 1,
+    "device": "3f9c1d2e4a5b6c7d",
+    "deviceName": "Ada's MacBook",
+    "seq": 42,
+    "at": 1730000000000,
+    "changes": [
+      {
+        "entity": "meeting",
+        "id": "0f1c2d3e-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+        "at": 1730000000000,
+        "record": { "id": "0f1c2d3e-...", "title": "Weekly sync", "startedAt": 1730000000000 }
+      },
+      {
+        "entity": "notes",
+        "id": "0f1c2d3e-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+        "at": 1730000000100,
+        "record": { "meetingId": "0f1c2d3e-...", "mine": "notes", "enhanced": null, "mineHash": "9f2c..." }
+      },
+      {
+        "entity": "segments",
+        "id": "0f1c2d3e-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+        "at": 1730000000200,
+        "record": {
+          "meetingId": "0f1c2d3e-...",
+          "sources": [
+            {
+              "source": "desktop",
+              "oneMic": false,
+              "segments": [{ "startMs": 0, "endMs": 1200, "speaker": "Ada", "text": "Hello", "track": "me" }]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "records": {
+    "meeting": {
+      "id": "0f1c2d3e-...",
+      "title": "Weekly sync",
+      "startedAt": 1730000000000,
+      "endedAt": 1733600000000,
+      "attendees": [{ "name": "Ada", "email": "ada@example.com" }],
+      "app": null,
+      "trashedAt": null,
+      "language": "english"
+    },
+    "notes": { "meetingId": "0f1c2d3e-...", "mine": "My notes", "enhanced": null, "mineHash": "9f2c..." },
+    "segments": {
+      "meetingId": "0f1c2d3e-...",
+      "sources": [
+        {
+          "source": "desktop",
+          "oneMic": false,
+          "segments": [{ "startMs": 0, "endMs": 1200, "speaker": "Ada", "text": "Hello", "track": "me" }]
+        }
+      ]
+    },
+    "folder": { "id": "1a2b3c4d-...", "name": "Work", "createdAt": 1730000000000 },
+    "folderMembers": { "folderId": "1a2b3c4d-...", "meetingIds": ["0f1c2d3e-..."] },
+    "people": { "email": "ada@example.com", "displayName": "Ada" }
+  }
+}

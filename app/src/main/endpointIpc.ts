@@ -1,5 +1,5 @@
 import { ipcMain, safeStorage } from 'electron'
-import { readFile, writeFile, rm } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   FileSiteConfigStore,
@@ -75,7 +75,16 @@ const asSecret = (input: EndpointInput): SiteSecret => ({
 const checkInput = (input: EndpointInput): string | undefined => {
   if (!input || typeof input !== 'object') return 'bad input'
   if (input.kind !== 'local' && input.kind !== 'webdav' && input.kind !== 's3') return 'bad kind'
-  if (!input.target?.trim()) return 'missing target'
+  // every field is checked before it is used: the window must never be able to make the main process throw
+  if (typeof input.target !== 'string' || !input.target.trim()) return 'missing target'
+  if (input.label !== undefined && typeof input.label !== 'string') return 'bad label'
+  if (input.username !== undefined && typeof input.username !== 'string') return 'bad user name'
+  if (input.bucket !== undefined && typeof input.bucket !== 'string') return 'bad bucket'
+  if (input.region !== undefined && typeof input.region !== 'string') return 'bad region'
+  if (input.pathStyle !== undefined && typeof input.pathStyle !== 'boolean') return 'bad addressing'
+  if (input.password !== undefined && typeof input.password !== 'string') return 'bad password'
+  if (input.secretKey !== undefined && typeof input.secretKey !== 'string') return 'bad secret'
+  if (input.sessionToken !== undefined && typeof input.sessionToken !== 'string') return 'bad token'
   if (input.kind === 's3' && !input.bucket?.trim()) return 'missing bucket'
   return undefined
 }
@@ -185,9 +194,4 @@ export function hookEndpoints(d: { dir: string; fetch?: Fetch }) {
   }
 
   return { registry, active }
-}
-
-/** Removes the secrets of an endpoint that is gone: called when an endpoint is deleted. */
-export const forgetSecrets = async (file: string, id: string): Promise<void> => {
-  await rm(file, { force: true }).catch(() => {})
 }

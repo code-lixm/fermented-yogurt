@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -27,7 +28,7 @@ type Device = {
 }
 
 /** A device that keeps its own changes and the copies it merged. */
-const makeDevice = (id: string, sink: StorageSink, own: Change[] = []): Device => {
+const makeDevice = (id: string, sink: StorageSink, own: Change[] = [], name?: string): Device => {
   const locals = new Map<string, LocalCopy>()
   for (const change of own) locals.set(`${change.entity}:${change.id}`, { record: change.record, at: change.at })
   const applied: Change[] = []
@@ -39,6 +40,7 @@ const makeDevice = (id: string, sink: StorageSink, own: Change[] = []): Device =
     deps: {
       sink,
       deviceId: id,
+      deviceName: name,
       localChanges: async (since) => ({ changes: since ? [] : [...own], cursor: since ? since : own.length }),
       localCopies: async (changes) => {
         const out = new Map<string, LocalCopy>()
@@ -57,6 +59,22 @@ const makeDevice = (id: string, sink: StorageSink, own: Change[] = []): Device =
       nextBatch: async () => batch++,
     },
   }
+}
+
+/** The hash of a text, the way the protocol counts it. */
+const hash = (text: string): string => createHash('sha256').update(text).digest('hex')
+
+/** A sink that remembers which files were read. */
+const counting = (base: StorageSink): { sink: StorageSink; reads: string[] } => {
+  const reads: string[] = []
+  const sink: StorageSink = {
+    ...base,
+    get: async (path: string) => {
+      reads.push(path)
+      return base.get(path)
+    },
+  }
+  return { sink, reads }
 }
 
 describe('syncing with a site', () => {
@@ -133,16 +151,12 @@ describe('syncing with a site', () => {
     const sink = localSink(siteDir())
     const mine = 'my version'
     const theirs = 'their version'
-    const hash = async (text: string): Promise<string> => {
-      const { createHash } = await import('node:crypto')
-      return createHash('sha256').update(text).digest('hex')
-    }
     const desktop = makeDevice('1111111111111111', sink, [
       {
         entity: 'notes',
         id: 'm1',
         at: 10,
-        record: { meetingId: 'm1', mine, enhanced: null, mineHash: await hash(mine) },
+        record: { meetingId: 'm1', mine, enhanced: null, mineHash: hash(mine) },
       },
     ])
     await sync(desktop.deps, { pushed: 0 })
@@ -153,7 +167,7 @@ describe('syncing with a site', () => {
         id: 'm1',
         at: 20,
         baseHash: await hash('something else'),
-        record: { meetingId: 'm1', mine: theirs, enhanced: null, mineHash: await hash(theirs) },
+        record: { meetingId: 'm1', mine: theirs, enhanced: null, mineHash: hash(theirs) },
       },
     ])
     await sync(phone.deps, { pushed: 0 })
@@ -163,5 +177,60 @@ describe('syncing with a site', () => {
     const text = String(result.applied[0].record?.mine)
     expect(text).toContain('my version')
     expect(text).toContain('their version')
+  })
+
+  it('says which device a conflict came from', async () => {
+    const sink = localSink(siteDir())
+    const mine = 'my version'
+    const desktop = makeDevice('1111111111111111', sink, [
+      { entity: 'notes', id: 'm1', at: 10, record: { meetingId: 'm1', mine, enhanced: null, mineHash: hash(mine) } },
+    ])
+    await sync(desktop.deps, { pushed: 0 })
+
+    const theirs = 'their version'
+    const phone = makeDevice('2222222222222222', sink, [
+      { entity: 'notes', id: 'm1', at: 20, baseHash: hash('something else'), record: { meetingId: 'm1', mine: theirs, enhanced: null, mineHash: hash(theirs) } },
+    ], 'the phone')
+    await sync(phone.deps, { pushed: 0 })
+
+    const result = await sync(desktop.deps, { pushed: 1 })
+    expect(String(result.applied[0].record?.mine)).toContain('## From the phone')
+  })
+
+  it('does not read a log file it has read before', async () => {
+    const { sink, reads } = counting(localSink(siteDir()))
+    const phone = makeDevice('2222222222222222', sink, [
+      { entity: 'meeting', id: 'm1', at: 10, record: { id: 'm1', title: 'Weekly' } },
+    ])
+    await sync(phone.deps, { pushed: 0 })
+
+    const desktop = makeDevice('1111111111111111', sink)
+    const first = await sync(desktop.deps, { pushed: 0 })
+    expect(first.pulled).toBe(1)
+    const read = reads.length
+    expect(read).toBeGreaterThan(0)
+
+    // the second round knows how far it has read: the file is not fetched again
+    const second = await sync(desktop.deps, { pushed: 0, pulled: first.pulledCursor })
+    expect(reads.length).toBe(read)
+    expect(second.pulled).toBe(0)
+    expect(second.pulledCursor['2222222222222222']).toBe(1)
+  })
+
+  it('does not guess what a log file of another format says', async () => {
+    const sink = localSink(siteDir())
+    const id = '2222222222222222'
+    const file = {
+      format: 99,
+      device: id,
+      seq: 1,
+      at: 10,
+      changes: [{ entity: 'meeting', id: 'm1', at: 10, record: { id: 'm1', title: 'From the future' } }],
+    }
+    await sink.put(`fermented-yogurt/logs/${id}/000001.json`, { bytes: new TextEncoder().encode(JSON.stringify(file)) })
+    const desktop = makeDevice('1111111111111111', sink)
+    const result = await sync(desktop.deps, { pushed: 0 })
+    expect(result.pulled).toBe(0)
+    expect(desktop.applied).toHaveLength(0)
   })
 })

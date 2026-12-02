@@ -72,6 +72,7 @@ export function hookProviders(d: { dir: string; router: ProviderRouter; fetch?: 
   ipcMain.handle('providers:save', async (_e, input: ProviderInput) => {
     const problem = checkInput(input)
     if (problem) return { ok: false as const, error: problem }
+    if (input.apiKey !== undefined && typeof input.apiKey !== 'string') return { ok: false as const, error: 'bad key' }
     try {
       const config = await store.save(input)
       if (input.apiKey) await secrets.write(config.id, { apiKey: input.apiKey })

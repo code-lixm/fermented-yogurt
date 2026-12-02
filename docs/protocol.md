@@ -74,6 +74,7 @@ order.
 {
   "format": 1,
   "device": "3f9c1d2e4a5b6c7d",
+  "deviceName": "Ada's MacBook",
   "seq": 42,
   "at": 1730000000000,
   "changes": [
@@ -95,6 +96,8 @@ order.
 
 - `seq` — the batch number. Strictly increasing per device, no gaps.
 - `at` — when the batch was written, milliseconds since 1970.
+- `deviceName` — what the device calls itself (the computer's name, or "iPhone"). Optional. It is the name a
+  conflict is attributed to, so a reader can see which device a text came from.
 - `changes[].at` — when that change was made. This is the clock used to merge, so it must be the
   moment of the edit, not the moment the batch was flushed.
 - `changes[].record` — the new state of the thing. Absent for a deletion.
@@ -153,7 +156,7 @@ so both clients can reuse that code. Fields marked optional may be missing in ol
       "source": "desktop",
       "oneMic": false,
       "segments": [
-        { "startMs": 0, "endMs": 1200, "speaker": "Ada", "text": "Hello" }
+        { "startMs": 0, "endMs": 1200, "speaker": "Ada", "text": "Hello", "track": "me" }
       ]
     }
   ]
@@ -162,6 +165,10 @@ so both clients can reuse that code. Fields marked optional may be missing in ol
 
 - `source` — who recorded it: `desktop`, `phone` or `watch`.
 - `oneMic` — one microphone in a room, so nobody is named and every speaker is `null`.
+- `segments[].track` — which microphone the line came from: `me` (the microphone of the device that wrote
+  the record) or `them` (the other side of that conversation). Optional in old files; a line without one
+  belongs to the source's microphone. A client keeps the track when it writes the lines back, so the two
+  microphones do not get mixed up.
 - `segments[].speaker` — the name of the person talking, `null` when unknown ("Them"). The special
   value `"\u001faudio"` means an audio file was imported and nobody is named.
 - `segments[].startMs`, `endMs` — offsets from the start of that recording.
@@ -193,7 +200,9 @@ applied, and ignores any change that is older than that. The clock is the change
 devices with a wrong clock can lose a change. Keep the clocks right.
 
 Applying the same batch twice changes nothing: the cursor and the per-thing timestamp make every
-write idempotent.
+write idempotent. A client that reads a site's logs remembers how far it has read each device
+(`seq`), so it fetches only the batches it has not seen; a file it could not parse is read again in
+the next round.
 
 | Thing | Rule |
 |---|---|
@@ -201,7 +210,7 @@ write idempotent.
 | `folder` | Last change wins, by `at`. |
 | `people` | Last change wins, by `at`. |
 | `folderMembers` | The whole set is replaced by the newer change. Two devices adding a meeting to the same folder at the same time can lose one add. |
-| `segments` | The newer transcript replaces the older one whole. Each record lists the sources it holds, so a reader can tell a computer's lines from a phone's. |
+| `segments` | The newer transcript replaces the older one whole. Each record lists the sources it holds, and every line keeps its track, so a reader can tell a computer's lines from a phone's, and the two microphones apart. |
 | `notes` | See below. |
 
 ### Merging notes
@@ -231,8 +240,8 @@ The heading is `## From <device name>`, where the device name is what that devic
 the text already ends with that block, or already contains it followed by another heading.
 
 `enhanced` (the written notes) is produced by a model on one device. The newest `enhanced` wins.
-Two devices writing it at once costs one of them, and only the written notes are lost, never the
-person's own words.
+A device that has no written notes does not take them away: only two devices that both wrote them
+cost one of them the text, and then only the written notes are lost, never the person's own words.
 
 ## Artifacts
 
@@ -317,22 +326,30 @@ holds.
   format version.
 - The transcript is replaced as a whole, so a device that publishes a transcript missing another
   device's lines replaces those lines. In practice the computer holds the phone's lines (the phone
-  sends them over the local link) and publishes them again, so nothing is lost. A device that keeps
-  its own copy of the lines per source needs a `device` on each line, which is a later format
-  version.
+  sends them over the local link) and publishes them again, so nothing is lost. Every line knows
+  its microphone (`track`), so the two microphones are never mixed up; a device that keeps its own
+  copy of the lines per source needs a `device` on each line, which is a later format version.
 - No global search. Search stays on the device that holds the text.
 - No device list, no shared accounts. Everyone who connects has the whole site.
 - The site holds no index, so listing a folder is the only way to see what is there.
 
 ## Testing
 
-Both clients are tested against the same files in `app/test/protocol/` and
-`ios/FermentedYogurtKit/Tests/ProtocolFixtures/`:
+The examples of this document are files a test can read:
+`packages/core/test/fixtures/protocol/example.json`. `packages/core/test/protocolFixtures.test.ts` holds the
+code to them:
 
-- The log files and records a client writes match the shared examples byte for byte.
-- A client reads the shared examples and reaches the state the examples describe.
-- Applying a batch twice leaves the state unchanged.
-- Two clients that changed the same notes both keep their text.
+- The records the site uses are the shapes written here.
+- The log file a client writes has the fields written here, and its changes keep their entity, id, time and
+  record.
+- Applying a batch twice leaves the state unchanged, and a block of text is never added twice
+  (`packages/core/test/merge.test.ts`).
+- Two clients that changed the same notes both keep their text, and the conflict says which device it came from
+  (`packages/core/test/{merge,sync}.test.ts`).
+- A log file of a format the client does not know is not guessed at (`packages/core/test/sync.test.ts`).
+
+The iPhone does not write to a site yet, so there is nothing of the protocol on that side to hold to these
+examples. When it does, the same files are read by the tests of `ios/FermentedYogurtKit`.
 
 A change to this document is a change to the protocol: bump `format` in `meta.json`, keep reading
 old files, and add the new examples to the fixtures.

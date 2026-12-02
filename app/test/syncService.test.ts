@@ -121,6 +121,42 @@ describe('the sync service', () => {
     expect(second.applied).toBe(0)
   })
 
+  it('keeps the track of every line when a transcript comes back from a site', async () => {
+    const { store, service, sink } = await setup()
+    const m = meeting(store)
+    const device = 'cccccccccccccccc'
+    const at = Date.now() + 60_000
+    await sink.put(sitePath('logs', device, '000001.json'), {
+      bytes: new TextEncoder().encode(JSON.stringify({
+        format: 1,
+        device,
+        seq: 1,
+        at,
+        changes: [{
+          entity: 'segments',
+          id: m.id,
+          at,
+          record: {
+            meetingId: m.id,
+            sources: [{
+              source: 'desktop',
+              oneMic: false,
+              segments: [
+                { startMs: 0, endMs: 1000, text: 'my words', track: 'me' },
+                { startMs: 1000, endMs: 2000, text: 'the other words', track: 'them' },
+              ],
+            }],
+          },
+        }],
+      })),
+    })
+
+    await service.run()
+    const lines = store.segments(m.id)
+    expect(lines.find((line) => line.text === 'my words')?.track).toBe('me')
+    expect(lines.find((line) => line.text === 'the other words')?.track).toBe('them')
+  })
+
   it('translates the app records into the shapes the protocol uses', () => {
     expect(toSiteRecord('notes', { meetingId: 'm1', mine: 'text', summary: 'written', mineHash: 'h' })).toEqual({
       meetingId: 'm1',
@@ -128,9 +164,9 @@ describe('the sync service', () => {
       enhanced: 'written',
       mineHash: 'h',
     })
-    expect(toSiteRecord('segments', { meetingId: 'm1', oneMic: true, segments: [{ startMs: 0, endMs: 1, text: 'hi' }] })).toEqual({
+    expect(toSiteRecord('segments', { meetingId: 'm1', oneMic: true, segments: [{ startMs: 0, endMs: 1, text: 'hi', track: 'me' }] })).toEqual({
       meetingId: 'm1',
-      sources: [{ source: 'desktop', oneMic: true, segments: [{ startMs: 0, endMs: 1, text: 'hi' }] }],
+      sources: [{ source: 'desktop', oneMic: true, segments: [{ startMs: 0, endMs: 1, text: 'hi', track: 'me' }] }],
     })
   })
 })

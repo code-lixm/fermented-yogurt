@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { LiveBus, type LiveListener } from './live'
@@ -99,6 +99,20 @@ const tokenOf = (request: IncomingMessage): string | undefined => {
 }
 
 /**
+ * Whether the token is the one the hub knows.
+ *
+ * The comparison takes the same time for every token, so nobody can find the right one by watching how long the
+ * answer takes. The length is compared first: two tokens of a different length cannot be equal.
+ */
+const tokenMatches = (given: string | undefined, wanted: string): boolean => {
+  if (given === undefined) return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(wanted)
+  if (a.length !== b.length) return false
+  return timingSafeEqual(a, b)
+}
+
+/**
  * The hub: the app without a window.
  *
  * It answers over HTTP and pushes the live state over a websocket. The token is what keeps it to the people the
@@ -110,7 +124,7 @@ export async function createHub(options: HubOptions): Promise<Hub> {
 
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost')
-    if (tokenOf(request) !== token) {
+    if (!tokenMatches(tokenOf(request), token)) {
       json(response, 401, { error: 'no' })
       return
     }
@@ -172,7 +186,7 @@ export async function createHub(options: HubOptions): Promise<Hub> {
 
   server.on('upgrade', (request, socket, head) => {
     const url = new URL(request.url ?? '/', 'http://localhost')
-    if (url.pathname !== '/ws' || tokenOf(request) !== token) {
+    if (url.pathname !== '/ws' || !tokenMatches(tokenOf(request), token)) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')
       socket.destroy()
       return

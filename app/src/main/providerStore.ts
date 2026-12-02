@@ -55,10 +55,13 @@ const newId = (): string => `p${Date.now().toString(36)}${Math.random().toString
 /** What the window sent, checked: a server without an address is no server. */
 export const checkInput = (input: { label?: string; baseUrl?: string; model?: string; capabilities?: ProviderCapability[] }): string | undefined => {
   if (!input || typeof input !== 'object') return 'bad input'
-  if (!input.baseUrl?.trim()) return 'missing address'
+  // every field is checked before it is used: the window must never be able to make the main process throw
+  if (typeof input.baseUrl !== 'string' || !input.baseUrl.trim()) return 'missing address'
   if (!/^https?:\/\//i.test(input.baseUrl.trim())) return 'bad address'
+  if (input.label !== undefined && typeof input.label !== 'string') return 'bad label'
+  if (input.model !== undefined && typeof input.model !== 'string') return 'bad model'
   const capabilities = input.capabilities ?? [...OFFERED]
-  if (!capabilities.length) return 'no capability'
+  if (!Array.isArray(capabilities) || !capabilities.length) return 'no capability'
   if (capabilities.some((c) => !OFFERED.includes(c))) return 'bad capability'
   return undefined
 }

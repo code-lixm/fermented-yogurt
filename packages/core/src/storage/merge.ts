@@ -40,6 +40,35 @@ export const hashText = (text: string): string => createHash('sha256').update(te
 /** The heading that says which device a text came from, when both sides changed the same notes. */
 export const fromHeading = (device: string): string => `## From ${device}`
 
+/**
+ * The written notes: the other side's when it has them, ours when it has none.
+ *
+ * The written notes are made by a model on one device. A device that never ran the model does not take them
+ * away; only two devices that both wrote them cost one of them the text.
+ */
+const enhancedOf = (incoming: SyncRecord | undefined, local: SyncRecord | undefined): string | null => {
+  const theirs = incoming?.enhanced
+  if (typeof theirs === 'string' && theirs) return theirs
+  const ours = local?.enhanced
+  return typeof ours === 'string' ? ours : null
+}
+
+/**
+ * Whether the text already holds this block, so it is not added a second time.
+ *
+ * The protocol asks for this: a client that reads the same change twice (a clock that runs ahead of the other
+ * one, a site that is read again) must not pile the same paragraph under the same heading for ever.
+ */
+export const hasBlock = (text: string, block: string): boolean => {
+  if (text.endsWith(block)) return true
+  const at = text.indexOf(block)
+  if (at < 0) return false
+  // the block is in the text: it counts when what follows it is another heading, or nothing at all
+  const after = text.slice(at + block.length)
+  const next = after.split('\n').find((line) => line.trim().length > 0)
+  return next === undefined || next.trimStart().startsWith('#')
+}
+
 /** The text of a notes record, as a string. */
 const mineOf = (record: SyncRecord | undefined): string => {
   const value = record?.mine
@@ -80,21 +109,23 @@ function mergeNotes(local: LocalCopy, incoming: Change, device: string): MergeOu
   // the change was made on top of what we hold: take it
   if (incoming.baseHash && incoming.baseHash === localHash) {
     return {
-      record: { ...(local.record ?? {}), ...(incoming.record ?? {}), mine: incomingText, mineHash: incomingHash },
+      record: { ...(local.record ?? {}), ...(incoming.record ?? {}), mine: incomingText, mineHash: incomingHash, enhanced: enhancedOf(incoming.record, local.record) },
       changed: true,
     }
   }
 
   // both sides changed the same notes: keep both, the local text first
-  const merged = `${localText}\n\n${fromHeading(device)}\n\n${incomingText}`
-  const enhanced = incoming.record?.enhanced ?? local.record?.enhanced
+  const block = `\n\n${fromHeading(device)}\n\n${incomingText}`
+  // the block may already be there (the same change read twice): then nothing is added
+  if (hasBlock(localText, block)) return { record: local.record, changed: false }
+  const merged = `${localText}${block}`
   return {
     record: {
       ...(local.record ?? {}),
       ...(incoming.record ?? {}),
       mine: merged,
       mineHash: hashText(merged),
-      enhanced: enhanced ?? null,
+      enhanced: enhancedOf(incoming.record, local.record),
     },
     changed: true,
     conflicted: true,

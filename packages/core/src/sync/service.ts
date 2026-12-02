@@ -6,6 +6,7 @@
  * truth: the site is a copy that can be rebuilt.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
 import { join } from 'node:path'
 import {
   newDeviceId,
@@ -23,10 +24,14 @@ import type { Store } from '../store/store'
 export type SyncState = {
   /** this device's id, written into every log file it publishes */
   deviceId: string
+  /** what this device calls itself; a conflict on another device says this name */
+  deviceName: string
   /** how far this device has pushed its own changes */
   pushed: number
   /** the batch number to write next */
   seq: number
+  /** how far this device has read each other device's log, by device id */
+  pulled: Record<string, number>
   /** the notes hash we published for each meeting, so baseHash means something */
   notesHashes: Record<string, string>
 }
@@ -65,6 +70,7 @@ export const toSiteRecord = (entity: string, record: object): SiteRecord => {
   }
   if (entity === 'segments') {
     // the protocol keeps the sources apart, so a computer's lines and a phone's lines do not overwrite each other
+    // the track of every line travels with it: that is what tells the two microphones apart
     return { meetingId: r.meetingId, sources: [{ source: 'desktop', oneMic: !!r.oneMic, segments: r.segments ?? [] }] }
   }
   return { ...r }
@@ -120,11 +126,11 @@ export const applySiteChange = (store: Store, change: Change): void => {
       for (const entry of sources) {
         const s = entry as Record<string, unknown>
         const source = typeof s.source === 'string' ? s.source : 'desktop'
-        const track = trackOf(source)
         for (const seg of (Array.isArray(s.segments) ? s.segments : []) as Array<Record<string, unknown>>) {
           lines.push({
             meetingId: change.id,
-            track,
+            // the track of the line itself: the source is only the fallback for old files that do not have one
+            track: seg.track === 'me' || seg.track === 'them' ? seg.track : trackOf(source),
             startMs: Number(seg.startMs ?? 0),
             endMs: Number(seg.endMs ?? 0),
             text: String(seg.text ?? ''),
@@ -218,12 +224,14 @@ export function createSyncService(deps: SyncDeps): {
       const raw = JSON.parse(await readFile(stateFile, 'utf8')) as Partial<SyncState>
       return {
         deviceId: typeof raw.deviceId === 'string' ? raw.deviceId : '',
+        deviceName: typeof raw.deviceName === 'string' && raw.deviceName ? raw.deviceName : hostname(),
         pushed: Number(raw.pushed ?? 0),
         seq: Number(raw.seq ?? 1),
+        pulled: raw.pulled ?? {},
         notesHashes: raw.notesHashes ?? {},
       }
     } catch {
-      return { deviceId: '', pushed: 0, seq: 1, notesHashes: {} }
+      return { deviceId: '', deviceName: hostname(), pushed: 0, seq: 1, pulled: {}, notesHashes: {} }
     }
   }
 
@@ -252,10 +260,12 @@ export function createSyncService(deps: SyncDeps): {
     }
 
     const deviceId = state.deviceId || newDeviceId()
+    const deviceName = state.deviceName || hostname()
     const result = await sync(
       {
         sink,
         deviceId,
+        deviceName,
         localChanges: (since) => localChanges(deps.store, since, state.notesHashes),
         localCopies: (changes) => localCopies(deps.store, changes, state.notesHashes),
         apply: async (changes) => {
@@ -264,7 +274,7 @@ export function createSyncService(deps: SyncDeps): {
         nextBatch: async () => state.seq,
         now,
       },
-      { pushed: state.pushed },
+      { pushed: state.pushed, pulled: state.pulled },
     )
 
     // the notes hashes we published: the base a later change is made from
@@ -274,7 +284,7 @@ export function createSyncService(deps: SyncDeps): {
       const mine = (change.record as { mine?: string } | undefined)?.mine
       if (typeof mine === 'string') notesHashes[change.id] = notesHash(mine)
     }
-    await writeState({ deviceId, pushed: result.cursor, seq: result.seq, notesHashes })
+    await writeState({ deviceId, deviceName, pushed: result.cursor, seq: result.seq, notesHashes, pulled: result.pulledCursor })
     return { site: site.label, pulled: result.pulled, pushed: result.pushed, applied: result.applied.length }
   }
 

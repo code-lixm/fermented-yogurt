@@ -108,6 +108,41 @@ describe('merging notes', () => {
     })
     expect(out.record?.enhanced).toBe('the written notes')
   })
+
+  it('does not add the same block twice when the change is read again', () => {
+    const mine = 'my version'
+    const theirs = 'their version'
+    const incoming: Change = {
+      entity: 'notes',
+      id: 'm1',
+      at: 20,
+      baseHash: hashText('something else'),
+      record: { meetingId: 'm1', mine: theirs, enhanced: null, mineHash: hashText(theirs) },
+    }
+    const first = mergeChange(localNotes(mine), incoming, 'the phone')
+    expect(first.record?.mine).toContain('## From the phone')
+    // the same change, read again (a clock that runs ahead, a site that is read twice)
+    const local: LocalCopy = { record: first.record, at: 10 }
+    const second = mergeChange(local, incoming, 'the phone')
+    expect(second.changed).toBe(false)
+    expect(String(second.record?.mine).match(/## From the phone/g)).toHaveLength(1)
+  })
+
+  it('keeps the written notes when the other side changed the notes and has none', () => {
+    const local: LocalCopy = {
+      record: { meetingId: 'm1', mine: 'my version', enhanced: 'the written notes', mineHash: hashText('my version') },
+      at: 10,
+    }
+    const out = mergeChange(local, {
+      entity: 'notes',
+      id: 'm1',
+      at: 20,
+      baseHash: hashText('something else'),
+      record: { meetingId: 'm1', mine: 'their version', enhanced: null, mineHash: hashText('their version') },
+    }, 'the phone')
+    expect(out.conflicted).toBe(true)
+    expect(out.record?.enhanced).toBe('the written notes')
+  })
 })
 
 describe('merging a batch', () => {

@@ -60,8 +60,10 @@ export function recordOf(store: Store, entity: Entity, id: string): object | und
       const m = store.meeting(id)
       // one microphone in a room (an uploaded file, a phone recording): nobody is named, and the phone doesn't run
       // its lines together by speaker
+      // the track says which microphone a line came from: without it the other side's words end up on this
+      // computer's microphone when the transcript travels through a site
       return m && { meetingId: id, oneMic: m.source === 'audio-file',
-        segments: store.segments(id).map((s) => ({ startMs: s.startMs, endMs: s.endMs, speaker: s.speaker === AUDIO_SPEAKER ? null : s.speaker, text: s.text })) }
+        segments: store.segments(id).map((s) => ({ startMs: s.startMs, endMs: s.endMs, speaker: s.speaker === AUDIO_SPEAKER ? null : s.speaker, text: s.text, track: s.track })) }
     }
     case 'folder': {
       const f = store.folder(id)
