@@ -1,0 +1,30 @@
+# The hub of Fermented Yogurt: the meetings live in a folder, the app talks to it over WebDAV, and any entry
+# can ask about the meetings over the hub API.
+#
+#   docker compose -f docker/hub/compose.yaml up -d
+#
+# The token of the hub API is made on the first start and written to the volume (hub-token). Set one yourself to
+# keep it across rebuilds.
+
+services:
+  hub:
+    build:
+      context: ../..
+      dockerfile: docker/hub/Dockerfile
+    image: fermented-yogurt-hub
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # the hub API
+      - "8081:8081" # the WebDAV endpoint
+    volumes:
+      - fermented-yogurt-data:/data
+    environment:
+      # FERMENTED_YOGURT_HUB_TOKEN: "a long secret of your own"
+      # FERMENTED_YOGURT_WEBDAV_USER: "fermented"
+      # FERMENTED_YOGURT_WEBDAV_PASSWORD: "a password"
+      # FERMENTED_YOGURT_MODEL_BASE_URL: "https://api.example.com/v1"
+      # FERMENTED_YOGURT_MODEL_API_KEY: "the key of the model server"
+      # FERMENTED_YOGURT_MODEL_NAME: "the model to ask for"
+
+volumes:
+  fermented-yogurt-data:

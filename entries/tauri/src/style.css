@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light dark;
+  --ink: #1d1c1a;
+  --paper: #fbf8f2;
+  --accent: #b2543c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f2ede4;
+    --paper: #1b1a18;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+h2 {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+header {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  padding-bottom: 0.75rem;
+}
+
+.state {
+  margin: 0.25rem 0 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.state[data-kind='idle'] {
+  opacity: 0.5;
+}
+
+main {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-top: 1.5rem;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+label {
+  display: block;
+  margin: 0.75rem 0;
+}
+
+input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: inherit;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 6px;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  color: var(--paper);
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.error {
+  color: var(--accent);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}

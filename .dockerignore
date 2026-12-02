@@ -1,0 +1,16 @@
+# The hub image needs the core and nothing else: the folders below are big and the build does not read them.
+node_modules
+**/node_modules
+.git
+.gitignore
+.pi
+*.log
+app/dist
+app/out
+app/release
+app/resources/bin
+app/test
+app/e2e
+ios
+integrations
+docs
