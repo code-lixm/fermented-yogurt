@@ -47,6 +47,7 @@ output/
 # Swift package builds
 ios/FermentedYogurtKit/.build/
 ios/FermentedYogurtKit/.swiftpm/
+ios/build/
 
 # plans, specs and agent notes stay local
 docs/superpowers/

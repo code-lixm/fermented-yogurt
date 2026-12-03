@@ -22,6 +22,17 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Fermented Yogurt records your meetings from the Watch so it can write the transcript and notes.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>so.yogurt.watch</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fermented-yogurt</string>
+			</array>
+		</dict>
+	</array>
 	<key>WKCompanionAppBundleIdentifier</key>
 	<string>so.yogurt.ios</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>

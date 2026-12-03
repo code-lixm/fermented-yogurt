@@ -121,6 +121,9 @@ targets:
     platform: watchOS
     sources:
       - path: FermentedYogurtWatch
+    dependencies:
+      - target: FermentedYogurtWatchComplication
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: so.yogurt.ios.watchkitapp
@@ -128,5 +131,25 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: FermentedYogurtWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FermentedYogurtWatch/FermentedYogurtWatch.entitlements
+        SKIP_INSTALL: YES
+        ENABLE_PREVIEWS: YES
+
+  # The icon on the watch face: the mark of Fermented Yogurt, and a timer ring while the Watch records. It shares
+  # the recording state with the Watch app through the app group.
+  FermentedYogurtWatchComplication:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: FermentedYogurtWatchComplication
+      - path: FermentedYogurtWatch/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: so.yogurt.ios.watchkitapp.complication
+        PRODUCT_NAME: FermentedYogurtWatchComplication
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: FermentedYogurtWatchComplication/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FermentedYogurtWatchComplication/FermentedYogurtWatchComplication.entitlements
         SKIP_INSTALL: YES
         ENABLE_PREVIEWS: YES

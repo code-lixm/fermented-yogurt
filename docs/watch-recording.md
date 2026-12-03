@@ -30,7 +30,9 @@ xcodegen --spec ios/project.yml
 
 The app is one screen:
 
-- A record button, the elapsed time, and a level bar.
+- A circle that is the button: a tap starts the recording and the circle becomes a timer ring that fills over a
+  minute, a press and hold stops it. Holding is deliberate, so a recording does not stop by accident.
+- A level bar while the recording runs.
 - A list of recordings that are still on the Watch, waiting to be sent.
 
 Recording uses `AVAudioRecorder` with AAC in a `.m4a` file inside the app's Documents folder, at
@@ -43,11 +45,30 @@ The files are:
 |---|---|
 | `WatchRecorder.swift` | the recording, the level, the list of what has not been sent yet |
 | `WatchTransfer.swift` | hands the file and the note with its id to the phone over `WCSession` |
-| `WatchHomeView.swift` | the screen |
-| `FermentedYogurtWatchApp.swift` | the app itself |
+| `WatchHomeView.swift` | the screen, the button and the timer ring |
+| `FermentedYogurtWatchApp.swift` | the app itself, and the deep link from the watch face |
+| `Shared/WatchRecordingState.swift` | the recording state, shared with the complication |
+| `Shared/FermentedYogurtMark.swift` | the mark of Fermented Yogurt, as a SwiftUI shape |
 
 watchOS has no `defaultToSpeaker` and no `setPreferredSampleRate`, and its `WCSession` only has
 `transferFile(_:metadata:)`; the app works around all three.
+
+## The icon on the watch face
+
+The target `FermentedYogurtWatchComplication` is a WidgetKit extension: the mark of Fermented Yogurt when
+nothing happens, and a timer ring with the time while the Watch records. A tap opens the app (the deep link
+`fermented-yogurt://watch`), where the recording starts.
+
+The complication lives in its own process, so the recording state travels through an app group:
+`group.so.yogurt.watch`. The Watch app writes it when a recording starts or stops
+(`WatchRecordingState`), and the complication reads it and refreshes every second while it records.
+
+Two things about it:
+
+- The app group has to exist in the Apple Developer account, with the same name in the entitlements of both
+  targets. Without it the app still works, but the complication shows nothing.
+- The complication is a shortcut, not a recorder: watchOS suspends an app that is not in the foreground, so a
+  recording that starts from the watch face only goes on while the Watch app stays on screen.
 
 ### The limit worth knowing before you promise anything
 

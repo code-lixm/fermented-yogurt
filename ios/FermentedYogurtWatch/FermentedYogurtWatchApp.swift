@@ -10,6 +10,10 @@ struct FermentedYogurtWatchApp: App {
             WatchHomeView()
                 .environment(recorder)
                 .onAppear { WatchTransfer.shared.activate() }
+                .onOpenURL { url in
+                    // the complication on the watch face: a tap opens the app and the recording starts
+                    if url.scheme == "fermented-yogurt", url.host == "watch" { recorder.start() }
+                }
         }
     }
 }

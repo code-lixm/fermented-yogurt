@@ -63,6 +63,8 @@ final class WatchRecorder {
             elapsed = 0
             level = 0
             isRecording = true
+            // the complication shows the timer ring: it lives in its own process
+            WatchRecordingState.write(isRecording: true, startedAt: started)
             ticker = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
                 Task { @MainActor in self?.tick() }
             }
@@ -81,6 +83,7 @@ final class WatchRecorder {
         recorder = nil
         isRecording = false
         level = 0
+        WatchRecordingState.write(isRecording: false, startedAt: nil)
         guard let startedAt, let currentFile else { return }
         let recording = WatchRecording(id: currentFile.deletingPathExtension().lastPathComponent, startedAt: startedAt, duration: elapsed, url: currentFile)
         pending.append(recording)
